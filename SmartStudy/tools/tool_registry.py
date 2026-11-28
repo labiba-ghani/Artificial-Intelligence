@@ -8,12 +8,36 @@ from tools.study_tools import (
     get_student_progress,
     get_study_tips,
 )
+from services.analytics_service import (
+    get_quiz_performance_summary,
+    get_learning_activity_summary,
+    get_quiz_performance_trend,
+)
+from services.recommendation_service import (
+    get_display_recommendations,
+)
+from services.weak_topic_service import (
+    get_learning_topic_assessment,
+)
 
+from services.adaptive_learning_service import (
+    get_adaptive_quiz_plans,
+)
 
+from services.adaptive_quiz_service import (
+    get_topic_quiz_difficulty,
+)
 # Register the tools available to the SmartStudy agent.
 TOOL_FUNCTIONS = {
     "get_student_progress": get_student_progress,
     "get_study_tips": get_study_tips,
+    "get_quiz_performance_summary": get_quiz_performance_summary,
+    "get_learning_activity_summary": get_learning_activity_summary,
+    "get_quiz_performance_trend": get_quiz_performance_trend,
+    "get_personalized_recommendations": get_display_recommendations,
+    "get_learning_topic_assessment": get_learning_topic_assessment,
+    "get_adaptive_quiz_plans": get_adaptive_quiz_plans,
+    "get_topic_quiz_difficulty": get_topic_quiz_difficulty,
 }
 
 
