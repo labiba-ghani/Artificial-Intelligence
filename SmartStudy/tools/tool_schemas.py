@@ -33,9 +33,12 @@ TOOL_SCHEMAS = [
     create_tool_schema(
         name="get_student_progress",
         description=(
-            "Retrieve the student's actual learning progress, "
-            "topic scores, overall performance and lowest "
-            "adequately assessed topic."
+            "Retrieve comprehensive student progress, including "
+            "overall quiz performance, topic scores, topic assessments "
+            "and the lowest adequately assessed topic. "
+            "Prefer this tool for comprehensive progress analysis. "
+            "Do not separately retrieve quiz summaries or topic "
+            "assessments when this result already provides them."
         ),
     ),
 
@@ -43,7 +46,9 @@ TOOL_SCHEMAS = [
     create_tool_schema(
         name="get_study_tips",
         description=(
-            "Retrieve study tips for a specific learning topic."
+            "Retrieve general study tips for one specific topic. "
+            "Use for topic-specific study advice, not personalized "
+            "performance analysis."
         ),
         properties={
             "topic": {
@@ -59,7 +64,9 @@ TOOL_SCHEMAS = [
         name="get_quiz_performance_summary",
         description=(
             "Retrieve total quiz attempts, correct answers, "
-            "incorrect answers and overall quiz accuracy."
+            "incorrect answers and overall quiz accuracy. "
+            "Use for standalone quiz performance questions. "
+            "Skip when student progress already provides these metrics."
         ),
     ),
 
@@ -77,7 +84,8 @@ TOOL_SCHEMAS = [
         name="get_quiz_performance_trend",
         description=(
             "Retrieve cumulative quiz accuracy over successive "
-            "quiz attempts to analyze performance trends."
+            "quiz attempts to analyze performance trends. "
+            "Use when improvement or decline over time is requested."
         ),
     ),
 
@@ -87,8 +95,9 @@ TOOL_SCHEMAS = [
         description=(
             "Retrieve personalized revision recommendations "
             "ordered by priority using actual quiz performance. "
-            "Recommendation priority does not necessarily "
-            "indicate a reliable learning classification."
+            "Use for revision priorities and next study actions. "
+            "High revision priority does not necessarily indicate "
+            "a Weak learning classification."
         ),
     ),
 
@@ -96,10 +105,11 @@ TOOL_SCHEMAS = [
     create_tool_schema(
         name="get_learning_topic_assessment",
         description=(
-            "Retrieve topic accuracy, quiz attempt counts "
-            "and learning classifications: Weak, Developing, "
-            "Strong or Insufficient Data. Requires at least "
-            "three attempts for performance classification."
+            "Retrieve topic accuracy, quiz attempt counts and "
+            "classifications: Weak, Developing, Strong or "
+            "Insufficient Data. Classification requires at least "
+            "three attempts per topic. Skip when student progress "
+            "already provides the required assessments."
         ),
     ),
 
@@ -107,8 +117,11 @@ TOOL_SCHEMAS = [
     create_tool_schema(
         name="get_adaptive_quiz_plans",
         description=(
-            "Retrieve personalized quiz difficulty plans "
-            "for topics in the student's learning history."
+            "Retrieve recommended quiz difficulties for all "
+            "topics in the assessed learning history in one call. "
+            "Prefer this tool when difficulty recommendations "
+            "are requested for multiple topics instead of "
+            "calling the topic-specific difficulty tool repeatedly."
         ),
     ),
 
@@ -116,9 +129,10 @@ TOOL_SCHEMAS = [
     create_tool_schema(
         name="get_topic_quiz_difficulty",
         description=(
-            "Determine the recommended quiz difficulty "
-            "for a specific topic using learning history. "
-            "New topics default to easy difficulty."
+            "Determine the recommended quiz difficulty for one "
+            "specific topic using learning history. "
+            "New topics default to easy difficulty. "
+            "For multiple topics, prefer get_adaptive_quiz_plans."
         ),
         properties={
             "topic": {
@@ -133,9 +147,12 @@ TOOL_SCHEMAS = [
     create_tool_schema(
         name="get_personalized_study_plan",
         description=(
-            "Generate personalized study sessions with "
-            "time allocations and recommended activities "
-            "based on actual learning performance."
+            "Generate personalized study sessions with exact "
+            "time allocations and recommended activities based "
+            "on actual learning performance. "
+            "Use whenever a personalized total-duration study "
+            "plan is requested. Preserve returned allocations "
+            "and prioritize this tool within complex workflows."
         ),
         properties={
             "total_minutes": {
@@ -152,8 +169,13 @@ TOOL_SCHEMAS = [
     create_tool_schema(
         name="get_daily_study_schedule",
         description=(
-            "Generate a balanced multi-day personalized "
-            "study schedule using actual learning history."
+            "Generate a personalized multi-day study schedule "
+            "with exact daily time allocations and activities. "
+            "Use whenever a personalized daily, weekly or "
+            "multi-day schedule is requested. Prioritize this "
+            "tool within complex workflows and preserve its "
+            "returned session durations. Do not invent a "
+            "schedule when this tool has not returned a result."
         ),
         properties={
             "minutes_per_day": {
