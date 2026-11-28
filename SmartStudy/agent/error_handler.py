@@ -5,6 +5,8 @@
 
 import logging
 
+from groq import RateLimitError
+
 
 logger = logging.getLogger(__name__)
 
@@ -50,13 +52,37 @@ def handle_tool_exception(tool_name, exception):
     )
 
 
+def is_groq_rate_limit_error(exception):
+    """
+    Determine whether an exception represents a
+    Groq API rate-limit failure.
+    """
+
+    return isinstance(exception, RateLimitError)
+
+
 def handle_provider_exception(provider, exception):
     """
     Convert AI provider failures into helpful,
     user-friendly fallback responses.
     """
 
-    # Record technical details for local debugging.
+    # Handle Groq rate-limit errors separately.
+    if provider == "groq" and is_groq_rate_limit_error(exception):
+
+        # Avoid logging potentially sensitive provider details.
+        logger.error(
+            "Groq API rate limit reached (HTTP 429)."
+        )
+
+        return (
+            "SmartStudy could not complete your request because "
+            "Groq's API rate limit has been reached. "
+            "Please wait a short while and try again. "
+            "You can also select Ollama as an alternative."
+        )
+
+    # Record technical details for other provider failures.
     logger.error(
         "AI provider failed: %s",
         provider,
@@ -85,6 +111,8 @@ def handle_provider_exception(provider, exception):
         "SmartStudy encountered an unexpected error. "
         "Please try again."
     )
+
+
 def ensure_valid_response(response, provider):
     """
     Ensure that the AI provider returns a meaningful

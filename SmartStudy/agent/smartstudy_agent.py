@@ -11,6 +11,7 @@ from groq import Groq
 from ollama import Client as OllamaClient
 
 from agent.execution_guard import ExecutionGuard
+from agent.retry_handler import GroqRetryHandler
 from tools.tool_schemas import TOOL_SCHEMAS
 from agent.system_prompt import SYSTEM_MESSAGE
 from agent.error_handler import (
@@ -56,11 +57,15 @@ def run_groq_agent(messages):
     # Create an independent execution guard.
     guard = ExecutionGuard()
 
+    # Create a shared retry budget for this workflow.
+    retry_handler = GroqRetryHandler()
+
     for round_number in range(1, MAX_TOOL_ROUNDS + 1):
 
         print(f"[Groq] Agent round {round_number}")
 
-        response = client.chat.completions.create(
+        response = retry_handler.execute(
+            client.chat.completions.create,
             model="openai/gpt-oss-20b",
             messages=messages,
             tools=TOOL_SCHEMAS,
@@ -113,9 +118,10 @@ def run_groq_agent(messages):
         )
     })
 
-    final_response = client.chat.completions.create(
-        model="openai/gpt-oss-20b",
-        messages=messages
+    final_response = retry_handler.execute(
+    client.chat.completions.create,
+    model="openai/gpt-oss-20b",
+    messages=messages
     )
 
     return final_response.choices[0].message.content or ""
