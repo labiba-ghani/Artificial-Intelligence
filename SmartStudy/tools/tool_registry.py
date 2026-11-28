@@ -31,6 +31,7 @@ from services.study_plan_service import (
     get_personalized_study_plan,
     get_daily_study_schedule,
 )
+from tools.tool_validator import validate_tool_arguments
 # Register the tools available to the SmartStudy agent.
 TOOL_FUNCTIONS = {
     "get_student_progress": get_student_progress,
@@ -68,3 +69,16 @@ def execute_tool(name: str, arguments=None):
     tool_function = TOOL_FUNCTIONS[name]
 
     return tool_function(**arguments)
+
+def execute_agent_tool(name: str, arguments=None):
+    """
+    Validate AI-generated arguments before executing
+    a registered learning tool.
+    """
+
+    validated_arguments = validate_tool_arguments(
+        name,
+        arguments
+    )
+
+    return execute_tool(name, validated_arguments)
