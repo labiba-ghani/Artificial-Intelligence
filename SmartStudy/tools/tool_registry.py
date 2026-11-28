@@ -27,6 +27,10 @@ from services.adaptive_learning_service import (
 from services.adaptive_quiz_service import (
     get_topic_quiz_difficulty,
 )
+from services.study_plan_service import (
+    get_personalized_study_plan,
+    get_daily_study_schedule,
+)
 # Register the tools available to the SmartStudy agent.
 TOOL_FUNCTIONS = {
     "get_student_progress": get_student_progress,
@@ -38,6 +42,8 @@ TOOL_FUNCTIONS = {
     "get_learning_topic_assessment": get_learning_topic_assessment,
     "get_adaptive_quiz_plans": get_adaptive_quiz_plans,
     "get_topic_quiz_difficulty": get_topic_quiz_difficulty,
+    "get_personalized_study_plan": get_personalized_study_plan,
+    "get_daily_study_schedule": get_daily_study_schedule,
 }
 
 
