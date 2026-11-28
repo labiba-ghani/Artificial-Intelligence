@@ -1,0 +1,5 @@
+# SmartStudy development and testing dependencies
+
+-r requirements.txt
+
+coverage==7.17.5

@@ -10,3 +10,11 @@ MySQL Handbook.pdf
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Generated code coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+coverage.json
+coverage.lcov
