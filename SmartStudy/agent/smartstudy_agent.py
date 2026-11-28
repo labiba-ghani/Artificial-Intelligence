@@ -5,21 +5,29 @@
 
 import json
 import os
+import logging
 
 from dotenv import load_dotenv
 from groq import Groq
 from ollama import Client as OllamaClient
 
+from agent.logging_config import configure_agent_logging
 from agent.execution_guard import ExecutionGuard
 from agent.retry_handler import GroqRetryHandler
 from tools.tool_schemas import TOOL_SCHEMAS
 from agent.system_prompt import SYSTEM_MESSAGE
+
 from agent.error_handler import (
     handle_provider_exception,
     ensure_valid_response
 )
 
+
 load_dotenv()
+
+# Centralized provider-level logger.
+logger = logging.getLogger(__name__)
+
 
 # Maximum number of tool execution rounds.
 MAX_TOOL_ROUNDS = 5
@@ -62,8 +70,13 @@ def run_groq_agent(messages):
 
     for round_number in range(1, MAX_TOOL_ROUNDS + 1):
 
-        print(f"[Groq] Agent round {round_number}")
+        # Record the current agent execution round.
+        logger.info(
+            "[Groq] Agent round %d",
+            round_number
+        )
 
+        # Execute the API request through the retry handler.
         response = retry_handler.execute(
             client.chat.completions.create,
             model="openai/gpt-oss-20b",
@@ -91,10 +104,10 @@ def run_groq_agent(messages):
             arguments = tool_call.function.arguments
 
             # Execute through the centralized execution guard.
+            # Structured tool logging is handled by the guard.
             result = guard.execute(name, arguments)
 
-            print(f"[Groq tool] {name}: {result}")
-
+            # Preserve the complete tool result for the AI.
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
@@ -103,11 +116,18 @@ def run_groq_agent(messages):
 
         # Stop requesting tools when the budget is exhausted.
         if guard.limit_reached():
-            print("[Groq] Maximum tool-call budget reached.")
+
+            logger.warning(
+                "[Groq] Maximum tool-call budget reached."
+            )
+
             break
 
     # Tool execution has reached the round or tool-call limit.
-    print("[Groq] Tool execution finished.")
+    logger.info(
+        "[Groq] Tool execution finished. "
+        "Requesting final response."
+    )
 
     # Request a final answer without providing additional tools.
     messages.append({
@@ -118,10 +138,11 @@ def run_groq_agent(messages):
         )
     })
 
+    # Apply the same retry budget to the final API request.
     final_response = retry_handler.execute(
-    client.chat.completions.create,
-    model="openai/gpt-oss-20b",
-    messages=messages
+        client.chat.completions.create,
+        model="openai/gpt-oss-20b",
+        messages=messages
     )
 
     return final_response.choices[0].message.content or ""
@@ -149,7 +170,11 @@ def run_ollama_agent(messages):
 
     for round_number in range(1, MAX_TOOL_ROUNDS + 1):
 
-        print(f"[Ollama] Agent round {round_number}")
+        # Record the current agent execution round.
+        logger.info(
+            "[Ollama] Agent round %d",
+            round_number
+        )
 
         response = client.chat(
             model="qwen2.5:3b",
@@ -176,10 +201,10 @@ def run_ollama_agent(messages):
             arguments = tool_call.function.arguments
 
             # Execute through the centralized execution guard.
+            # Structured tool logging is handled by the guard.
             result = guard.execute(name, arguments)
 
-            print(f"[Ollama tool] {name}: {result}")
-
+            # Preserve the complete tool result for the AI.
             messages.append({
                 "role": "tool",
                 "tool_name": name,
@@ -188,11 +213,18 @@ def run_ollama_agent(messages):
 
         # Stop requesting tools when the budget is exhausted.
         if guard.limit_reached():
-            print("[Ollama] Maximum tool-call budget reached.")
+
+            logger.warning(
+                "[Ollama] Maximum tool-call budget reached."
+            )
+
             break
 
     # Tool execution has reached the round or tool-call limit.
-    print("[Ollama] Tool execution finished.")
+    logger.info(
+        "[Ollama] Tool execution finished. "
+        "Requesting final response."
+    )
 
     # Request a final answer without providing additional tools.
     messages.append({
@@ -223,6 +255,9 @@ def run_agent(question: str, provider: str = "groq") -> str:
     Handle provider failures and invalid responses
     without terminating the application.
     """
+
+    # Initialize centralized agent logging.
+    configure_agent_logging()
 
     # Validate the selected provider.
     if provider not in ("groq", "ollama"):

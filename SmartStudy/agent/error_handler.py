@@ -6,6 +6,7 @@
 import logging
 
 from groq import RateLimitError
+from agent.tool_logger import sanitize_tool_name
 
 
 logger = logging.getLogger(__name__)
@@ -38,11 +39,12 @@ def handle_tool_exception(tool_name, exception):
             error_type="validation_error"
         )
 
-    # Log unexpected failures for debugging.
+    # Log unexpected failures without exposing sensitive
+    # tool names, exception messages or tracebacks.
     logger.error(
-        "Tool execution failed: %s",
-        tool_name,
-        exc_info=exception
+        "Tool execution failed: %s | Exception type: %s",
+        sanitize_tool_name(tool_name),
+        type(exception).__name__
     )
 
     return create_tool_error(
@@ -82,11 +84,12 @@ def handle_provider_exception(provider, exception):
             "You can also select Ollama as an alternative."
         )
 
-    # Record technical details for other provider failures.
+    # Record safe diagnostic information without exposing
+    # exception messages or complete tracebacks.
     logger.error(
-        "AI provider failed: %s",
-        provider,
-        exc_info=exception
+        "AI provider failed: %s | Exception type: %s",
+        provider if provider in ("groq", "ollama") else "unknown",
+        type(exception).__name__
     )
 
     if provider == "groq":
@@ -122,9 +125,10 @@ def ensure_valid_response(response, provider):
     if isinstance(response, str) and response.strip():
         return response.strip()
 
+    # Record only recognized provider names in logs.
     logger.warning(
         "Empty or invalid AI response received from: %s",
-        provider
+        provider if provider in ("groq", "ollama") else "unknown"
     )
 
     return (
