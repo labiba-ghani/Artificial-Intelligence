@@ -6,6 +6,7 @@
 import unittest
 import httpx
 
+from datetime import datetime, timezone
 from unittest.mock import Mock, patch
 from groq import RateLimitError
 
@@ -114,6 +115,130 @@ class TestRetryHandler(unittest.TestCase):
         )
 
         self.assertEqual(get_retry_delay(error), 1.0)
+
+    # -----------------------------------------------------
+    # Additional Retry Header Edge-Case Tests
+    # -----------------------------------------------------
+
+    def test_invalid_millisecond_header_fallback(self):
+
+        error = self.create_rate_limit_error({
+            "retry-after-ms": "invalid",
+            "retry-after": "15"
+        })
+
+        self.assertEqual(
+            get_retry_delay(error),
+            15.0
+        )
+
+    def test_negative_millisecond_header_fallback(self):
+
+        error = self.create_rate_limit_error({
+            "retry-after-ms": "-5000",
+            "retry-after": "10"
+        })
+
+        self.assertEqual(
+            get_retry_delay(error),
+            10.0
+        )
+
+    def test_non_finite_millisecond_headers(self):
+
+        for value in ("nan", "inf", "-inf"):
+
+            with self.subTest(value=value):
+
+                error = self.create_rate_limit_error({
+                    "retry-after-ms": value,
+                    "retry-after": "12"
+                })
+
+                self.assertEqual(
+                    get_retry_delay(error),
+                    12.0
+                )
+
+    def test_non_finite_second_headers(self):
+
+        for value in ("nan", "inf", "-inf"):
+
+            with self.subTest(value=value):
+
+                error = self.create_rate_limit_error({
+                    "retry-after": value
+                })
+
+                self.assertEqual(
+                    get_retry_delay(error),
+                    DEFAULT_RETRY_DELAY
+                )
+
+    def test_invalid_millisecond_header_without_fallback(self):
+
+        error = self.create_rate_limit_error({
+            "retry-after-ms": "invalid"
+        })
+
+        self.assertEqual(
+            get_retry_delay(error),
+            DEFAULT_RETRY_DELAY
+        )
+
+    @patch("agent.retry_handler.datetime")
+    def test_http_date_retry_header(self, mock_datetime):
+
+        mock_datetime.now.return_value = datetime(
+            2026, 11, 29, 12, 0, 0,
+            tzinfo=timezone.utc
+        )
+
+        error = self.create_rate_limit_error({
+            "retry-after":
+                "Sun, 29 Nov 2026 12:00:30 GMT"
+        })
+
+        self.assertEqual(
+            get_retry_delay(error),
+            30.0
+        )
+
+    @patch("agent.retry_handler.datetime")
+    def test_http_date_without_timezone(self, mock_datetime):
+
+        mock_datetime.now.return_value = datetime(
+            2026, 11, 29, 12, 0, 0,
+            tzinfo=timezone.utc
+        )
+
+        error = self.create_rate_limit_error({
+            "retry-after":
+                "Sun, 29 Nov 2026 12:00:25"
+        })
+
+        self.assertEqual(
+            get_retry_delay(error),
+            25.0
+        )
+
+    @patch("agent.retry_handler.datetime")
+    def test_expired_http_date_retry_header(self, mock_datetime):
+
+        mock_datetime.now.return_value = datetime(
+            2026, 11, 29, 12, 0, 0,
+            tzinfo=timezone.utc
+        )
+
+        error = self.create_rate_limit_error({
+            "retry-after":
+                "Sun, 29 Nov 2026 11:59:30 GMT"
+        })
+
+        self.assertEqual(
+            get_retry_delay(error),
+            1.0
+        )
 
     # -----------------------------------------------------
     # Operation Execution Tests
@@ -387,6 +512,164 @@ class TestRetryHandler(unittest.TestCase):
                 messages
             )
 
+    # -----------------------------------------------------
+    # Retry Waiting-Budget Boundary Tests
+    # -----------------------------------------------------
+
+    @patch("agent.retry_handler.time.sleep")
+    def test_delay_below_waiting_budget(self, mock_sleep):
+
+        handler = GroqRetryHandler()
+
+        error = self.create_rate_limit_error({
+            "retry-after": "59"
+        })
+
+        operation = Mock(
+            side_effect=[error, "Recovered"]
+        )
+
+        result = handler.execute(operation)
+
+        self.assertEqual(result, "Recovered")
+        self.assertEqual(handler.retry_count, 1)
+        self.assertEqual(handler.total_wait_seconds, 59.0)
+        self.assertEqual(operation.call_count, 2)
+
+        mock_sleep.assert_called_once_with(59.0)
+
+    @patch("agent.retry_handler.time.sleep")
+    def test_exact_waiting_budget(self, mock_sleep):
+
+        handler = GroqRetryHandler()
+
+        error = self.create_rate_limit_error({
+            "retry-after": "60"
+        })
+
+        operation = Mock(
+            side_effect=[error, "Recovered"]
+        )
+
+        result = handler.execute(operation)
+
+        self.assertEqual(result, "Recovered")
+        self.assertEqual(handler.retry_count, 1)
+
+        self.assertEqual(
+            handler.total_wait_seconds,
+            MAX_RETRY_WAIT_SECONDS
+        )
+
+        self.assertEqual(operation.call_count, 2)
+
+        mock_sleep.assert_called_once_with(60.0)
+
+    @patch("agent.retry_handler.time.sleep")
+    def test_delay_just_above_waiting_budget(self, mock_sleep):
+
+        handler = GroqRetryHandler()
+
+        error = self.create_rate_limit_error({
+            "retry-after-ms": "60001"
+        })
+
+        operation = Mock(side_effect=error)
+
+        with self.assertRaises(RateLimitError):
+
+            handler.execute(operation)
+
+        self.assertEqual(handler.retry_count, 0)
+        self.assertEqual(handler.total_wait_seconds, 0.0)
+
+        operation.assert_called_once()
+        mock_sleep.assert_not_called()
+
+    @patch("agent.retry_handler.time.sleep")
+    def test_exact_cumulative_waiting_budget(self, mock_sleep):
+
+        handler = GroqRetryHandler()
+
+        first_error = self.create_rate_limit_error({
+            "retry-after": "35"
+        })
+
+        second_error = self.create_rate_limit_error({
+            "retry-after": "25"
+        })
+
+        operation = Mock(
+            side_effect=[
+                first_error,
+                second_error,
+                "Recovered"
+            ]
+        )
+
+        result = handler.execute(operation)
+
+        self.assertEqual(result, "Recovered")
+
+        self.assertEqual(
+            handler.retry_count,
+            MAX_GROQ_RETRIES
+        )
+
+        self.assertEqual(
+            handler.total_wait_seconds,
+            MAX_RETRY_WAIT_SECONDS
+        )
+
+        self.assertEqual(operation.call_count, 3)
+
+        self.assertEqual(
+            mock_sleep.call_count,
+            2
+        )
+
+        self.assertEqual(
+            [
+                recorded_call.args[0]
+                for recorded_call in mock_sleep.call_args_list
+            ],
+            [35.0, 25.0]
+        )
+
+    @patch("agent.retry_handler.time.sleep")
+    def test_no_waiting_budget_remaining(self, mock_sleep):
+
+        handler = GroqRetryHandler()
+
+        first_error = self.create_rate_limit_error({
+            "retry-after": "60"
+        })
+
+        second_error = self.create_rate_limit_error({
+            "retry-after": "1"
+        })
+
+        operation = Mock(
+            side_effect=[
+                first_error,
+                second_error
+            ]
+        )
+
+        with self.assertRaises(RateLimitError):
+
+            handler.execute(operation)
+
+        self.assertEqual(handler.retry_count, 1)
+
+        self.assertEqual(
+            handler.total_wait_seconds,
+            MAX_RETRY_WAIT_SECONDS
+        )
+
+        self.assertEqual(operation.call_count, 2)
+
+        mock_sleep.assert_called_once_with(60.0)
 
 if __name__ == "__main__":
     unittest.main()

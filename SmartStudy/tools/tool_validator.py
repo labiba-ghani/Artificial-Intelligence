@@ -22,7 +22,8 @@ def validate_tool_arguments(name, arguments=None):
         A dictionary containing validated arguments.
 
     Raises:
-        ValueError if the tool or arguments are invalid.
+        ValueError if the tool or arguments are invalid,
+        or if a parameter schema type is unsupported.
     """
 
     # Validate the tool name.
@@ -86,6 +87,12 @@ def validate_tool_arguments(name, arguments=None):
                 raise ValueError(
                     f"{parameter} must be an integer."
                 )
+
+        # Reject unsupported or missing schema types.
+        else:
+            raise ValueError(
+                f"Unsupported parameter type for {parameter}."
+            )
 
         # Validate minimum allowed values.
         if "minimum" in rules:
