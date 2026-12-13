@@ -1,2 +1,80 @@
+
 [server]
 maxUploadSize = 100
+enableStaticServing = true
+
+[theme]
+base = "light"
+
+font = "DM Sans"
+headingFont = "Lora"
+codeFont = "monospace"
+
+baseFontSize = 16
+baseRadius = "12px"
+buttonRadius = "12px"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "DM Sans"
+url = "app/static/fonts/DMSans-Variable.ttf"
+style = "normal"
+weight = "100 1000"
+
+[[theme.fontFaces]]
+family = "Lora"
+url = "app/static/fonts/Lora-Variable.ttf"
+style = "normal"
+weight = "400 700"
+
+[[theme.fontFaces]]
+family = "Caveat"
+url = "app/static/fonts/Caveat-Variable.ttf"
+style = "normal"
+weight = "400 700"
+
+[theme.light]
+primaryColor = "#214D3B"
+backgroundColor = "#FAF7EB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#302D2A"
+borderColor = "#D6D5C9"
+linkColor = "#365E78"
+
+chartCategoricalColors = [
+    "#52768B",
+    "#214D3B",
+    "#B66F60",
+    "#86713D",
+    "#796B91"
+]
+
+[theme.light.sidebar]
+primaryColor = "#214D3B"
+backgroundColor = "#EAF2F5"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#302D2A"
+borderColor = "#C4D5DE"
+
+[theme.dark]
+primaryColor = "#A5CCE5"
+backgroundColor = "#19252E"
+secondaryBackgroundColor = "#263944"
+textColor = "#F5EFDF"
+borderColor = "#465D69"
+linkColor = "#A5CCE5"
+
+chartCategoricalColors = [
+    "#A5CCE5",
+    "#92B6A0",
+    "#D6A39A",
+    "#E8C580",
+    "#C1B1DD"
+]
+
+[theme.dark.sidebar]
+primaryColor = "#A5CCE5"
+backgroundColor = "#263944"
+secondaryBackgroundColor = "#304651"
+textColor = "#F5EFDF"
+borderColor = "#465D69"

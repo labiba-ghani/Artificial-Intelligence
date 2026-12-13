@@ -1,44 +1,36 @@
-
-"""SmartStudy — Agentic AI-Based Personalized Learning Assistant."""
+"""SmartStudy - Agentic AI-Based Personalized Learning Assistant."""
 
 import streamlit as st
 
-from ui.navigation import configure_navigation
-from ui.session import (
-    initialize_session,
-    get_provider,
+from ui.components.branding import (
+    render_branding,
+    render_sidebar_footer,
 )
+from ui.navigation import configure_navigation
+from ui.session import initialize_session
+from ui.theme import apply_theme
 
 
 def main() -> None:
-    """Initialize and run the SmartStudy application."""
 
     st.set_page_config(
         page_title="SmartStudy",
-        page_icon="🎓",
+        page_icon=":material/menu_book:",
         layout="wide",
         initial_sidebar_state="expanded",
     )
 
     initialize_session(st.session_state)
 
+    apply_theme()
+
+    with st.sidebar:
+        render_branding()
+
     selected_page = configure_navigation()
 
     with st.sidebar:
-
-        st.divider()
-
-        st.caption("Active AI Provider")
-
-        st.write(
-            get_provider(st.session_state).capitalize()
-        )
-
-        st.divider()
-
-        st.caption(
-            "SmartStudy — Small steps. Big discoveries."
-        )
+        render_sidebar_footer()
 
     selected_page.run()
 

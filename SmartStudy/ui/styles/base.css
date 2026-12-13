@@ -1,0 +1,85 @@
+
+/*
+ * SmartStudy — Base Design System
+ * Cozy Academic × Playful Minimalism
+ */
+
+:root {
+    --ss-font-brand: "Caveat", cursive;
+    --ss-font-heading: "Lora", Georgia, serif;
+    --ss-font-body: "DM Sans", Arial, sans-serif;
+
+    --ss-space-xs: 4px;
+    --ss-space-sm: 8px;
+    --ss-space-md: 16px;
+    --ss-space-lg: 24px;
+    --ss-space-xl: 32px;
+    --ss-space-2xl: 48px;
+
+    --ss-radius-sm: 8px;
+    --ss-radius-md: 12px;
+    --ss-radius-lg: 20px;
+    --ss-radius-xl: 28px;
+
+    --ss-transition-fast: 120ms;
+    --ss-transition-normal: 200ms;
+    --ss-transition-slow: 300ms;
+}
+
+/* Handwritten brand typography */
+
+.ss-brand-name {
+    font-family: var(--ss-font-brand);
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+/* Academic heading typography */
+
+.ss-heading {
+    font-family: var(--ss-font-heading);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+}
+
+/* Readable body typography */
+
+.ss-body {
+    font-family: var(--ss-font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+/* Decorative handwritten notes */
+
+.ss-handwritten {
+    font-family: var(--ss-font-brand);
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* Supporting captions */
+
+.ss-caption {
+    font-family: var(--ss-font-body);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* Respect reduced-motion accessibility preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-brand-name,
+    .ss-heading,
+    .ss-body,
+    .ss-handwritten,
+    .ss-caption {
+        animation: none !important;
+        transition: none !important;
+    }
+}

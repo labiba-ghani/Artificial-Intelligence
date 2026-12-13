@@ -1,0 +1,272 @@
+/*
+ * SmartStudy — Reusable Component Styles
+ * Cozy Academic × Playful Minimalism
+ */
+
+/* Sidebar branding */
+
+.ss-sidebar-brand {
+    text-align: center;
+    padding: 4px 4px 8px;
+}
+
+.ss-sidebar-brand .ss-brand-name {
+    font-family: var(--ss-font-brand);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: inherit;
+}
+
+.ss-brand-tagline {
+    font-family: var(--ss-font-body);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    margin-top: 4px;
+}
+
+/* Compact sidebar footer */
+
+.st-key-ss_sidebar_footer {
+    border-top: 1px solid rgba(127, 127, 127, 0.25);
+    padding-top: 8px;
+    margin-top: 4px;
+}
+
+.st-key-ss_sidebar_footer
+[data-testid="stVerticalBlock"] {
+    gap: 0.45rem;
+}
+
+/* Decorative mascot */
+
+.ss-mascot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+.ss-mascot-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    transition: transform
+        var(--ss-transition-normal) ease;
+}
+
+.ss-mascot figcaption {
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+
+@media (hover: hover) {
+    .ss-mascot-image:hover {
+        transform: translateY(-3px);
+    }
+}
+
+/* Native sidebar navigation */
+
+[data-testid="stSidebarNav"] a {
+    border-radius: var(--ss-radius-md);
+    transition:
+        background-color
+        var(--ss-transition-fast) ease,
+        transform
+        var(--ss-transition-fast) ease;
+}
+
+@media (hover: hover) {
+    [data-testid="stSidebarNav"] a:hover {
+        transform: translateX(2px);
+    }
+}
+
+[data-testid="stSidebarNav"] a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+/* Compact provider status card */
+
+.ss-provider-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    border: 1px solid rgba(127, 127, 127, 0.4);
+    border-radius: var(--ss-radius-md);
+    padding: 10px 12px;
+    margin: 0;
+    background-color: rgba(127, 127, 127, 0.06);
+}
+
+.ss-provider-label {
+    font-family: var(--ss-font-body);
+    font-size: 0.75rem;
+}
+
+.ss-provider-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ss-provider-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #72A58B;
+}
+
+.ss-provider-name {
+    font-family: var(--ss-font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Encouraging handwritten message */
+
+.ss-sidebar-note {
+    font-family: var(--ss-font-brand);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    padding: 2px 4px;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stSidebarNav"] a,
+    .ss-mascot-image {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+/* Custom grouped navigation */
+
+.st-key-ss_navigation
+[data-testid="stVerticalBlock"] {
+    gap: 0.15rem;
+}
+
+.st-key-ss_navigation
+[data-testid="stCaptionContainer"] {
+    margin-top: 8px;
+    margin-bottom: 2px;
+    font-weight: 600;
+}
+
+.st-key-ss_navigation
+[data-testid="stPageLink"] a {
+    border-radius: var(--ss-radius-md);
+    padding: 6px 10px;
+    transition:
+        background-color
+        var(--ss-transition-fast) ease;
+}
+
+.st-key-ss_navigation
+[data-testid="stPageLink"] a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-key-ss_navigation
+    [data-testid="stPageLink"] a {
+        transition: none !important;
+    }
+}
+/* Final compact sidebar refinement */
+
+[data-testid="stSidebarContent"] {
+    padding-top: 1rem;
+}
+
+[data-testid="stSidebar"]
+[data-testid="stVerticalBlock"] {
+    gap: 0.35rem;
+}
+
+/* Compact branding */
+
+.ss-sidebar-brand {
+    padding: 0 4px 6px;
+}
+
+.ss-sidebar-brand .ss-brand-name {
+    font-size: 2.3rem;
+    line-height: 1.1;
+}
+
+.ss-brand-tagline {
+    margin-top: 3px;
+    font-size: 0.75rem;
+}
+
+/* Compact navigation */
+
+.st-key-ss_navigation
+[data-testid="stVerticalBlock"] {
+    gap: 0.1rem;
+}
+
+.st-key-ss_navigation
+[data-testid="stPageLink"] {
+    margin: 0;
+    padding: 0;
+}
+
+.st-key-ss_navigation
+[data-testid="stPageLink"] a {
+    min-height: 32px;
+    padding: 4px 10px;
+    line-height: 1.2;
+    font-size: 0.88rem;
+}
+
+.st-key-ss_navigation
+[data-testid="stCaptionContainer"] {
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+.st-key-ss_navigation
+[data-testid="stCaptionContainer"] p {
+    margin: 0;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+/* Compact footer */
+
+.st-key-ss_sidebar_footer
+[data-testid="stVerticalBlock"] {
+    gap: 0.25rem;
+}
+
+[data-testid="stSidebar"] hr {
+    margin: 0.5rem 0;
+}
+
+.ss-provider-card {
+    margin: 2px 0;
+    padding: 8px 12px;
+}
+
+.ss-sidebar-note {
+    font-size: 1.05rem;
+    padding: 4px 2px;
+}

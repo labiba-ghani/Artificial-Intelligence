@@ -1,0 +1,43 @@
+/*
+ * SmartStudy — Responsive Design Foundations
+ */
+
+@media screen and (max-width: 768px) {
+
+    .ss-sidebar-brand .ss-brand-name {
+        font-size: 2.2rem;
+    }
+
+    .ss-brand-tagline {
+        font-size: 0.72rem;
+    }
+
+    .ss-provider-card {
+        padding: 8px 10px;
+    }
+
+    .ss-sidebar-note {
+        font-size: 1.05rem;
+    }
+
+    .st-key-ss_sidebar_mascot .ss-mascot-image {
+        max-width: 80px;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+
+    .ss-sidebar-brand .ss-brand-name {
+        font-size: 2rem;
+    }
+
+    .ss-sidebar-note {
+        padding: 2px;
+    }
+
+    .st-key-ss_sidebar_mascot .ss-mascot-image {
+        max-width: 72px;
+    }
+
+}
