@@ -1,3 +1,4 @@
+
 """Study document upload and retrieval interface."""
 
 import hashlib
@@ -12,6 +13,17 @@ from services import (
     memory_service,
 )
 
+from ui.components.documents import (
+    render_documents_header,
+    render_section_heading,
+    render_document_empty_state,
+    render_document_identity,
+    render_document_statistics,
+    render_document_answer_header,
+    render_document_thinking,
+    render_source_heading,
+)
+
 from ui.session import (
     clear_document_state,
     get_provider,
@@ -21,14 +33,19 @@ from ui.session import (
     store_document,
 )
 
+from ui.theme import load_stylesheet
+
 
 def remove_document() -> None:
-    """Explicitly remove the active document and its progress."""
+    """Remove the active document and dependent learning state."""
 
     clear_document_state(st.session_state)
 
-    st.session_state.pop("document_uploader", None)
     st.session_state.pop("document_question", None)
+
+    st.session_state["document_upload_generation"] = (
+        st.session_state.get("document_upload_generation", 0) + 1
+    )
 
 
 def process_document(uploaded_file) -> None:
@@ -68,74 +85,84 @@ def process_document(uploaded_file) -> None:
 
 
 def render_document_information() -> None:
-    """Display information about the active document."""
+    """Display the active document and extracted content."""
 
     pdf_data = st.session_state["pdf_data"]
     chunks = st.session_state["pdf_chunks"]
 
-    with st.container(border=True):
+    with st.container(key="ss_active_document"):
 
-        st.subheader(
-            st.session_state.get(
+        render_document_identity(
+            filename=st.session_state.get(
                 "pdf_filename",
                 "Lecture notes",
-            )
-        )
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            st.metric(
-                "Total Pages",
-                pdf_data["page_count"],
-            )
-
-        with col2:
-            st.metric(
-                "Text Chunks",
-                len(chunks),
-            )
-
-        with col3:
-            st.metric(
-                "Characters",
-                len(pdf_data["full_text"]),
-            )
-
-    if not pdf_data["has_text"]:
-
-        st.warning(
-            "No readable text was found in this PDF. "
-            "It may contain scanned images instead "
-            "of selectable text."
-        )
-
-        return
-
-    with st.expander("Preview text chunks"):
-
-        for chunk in chunks[:5]:
-
-            st.write(
-                f"Chunk {chunk['chunk_id']} "
-                f"— Page {chunk['page_number']}"
-            )
-
-            st.text(chunk["text"])
-            st.divider()
-
-    with st.expander("View extracted text"):
-
-        st.text_area(
-            "Document content",
-            value=pdf_data["full_text"],
-            height=300,
-            disabled=True,
-            key=(
-                "document_preview_"
-                + st.session_state["pdf_file_id"]
+            ),
+            searchable=has_searchable_document(
+                st.session_state
             ),
         )
+
+        render_document_statistics(
+            page_count=pdf_data["page_count"],
+            chunk_count=len(chunks),
+            character_count=len(pdf_data["full_text"]),
+        )
+
+        if not pdf_data["has_text"]:
+
+            st.warning(
+                "No readable text was found in this PDF. "
+                "It may contain scanned images instead "
+                "of selectable text."
+            )
+
+        else:
+
+            with st.expander("Preview text chunks"):
+
+                for chunk in chunks[:5]:
+
+                    st.write(
+                        f"Chunk {chunk['chunk_id']} "
+                        f"— Page {chunk['page_number']}"
+                    )
+
+                    st.text(chunk["text"])
+                    st.divider()
+
+            with st.expander("View extracted text"):
+
+                st.text_area(
+                    "Document content",
+                    value=pdf_data["full_text"],
+                    height=300,
+                    disabled=True,
+                    key=(
+                        "document_preview_"
+                        + st.session_state["pdf_file_id"]
+                    ),
+                )
+
+        left, right = st.columns(2)
+
+        with left:
+
+            if has_searchable_document(st.session_state):
+
+                st.page_link(
+                    "ui/pages/quizzes.py",
+                    label="Practice with a quiz",
+                    icon=":material/quiz:",
+                )
+
+        with right:
+
+            st.button(
+                "Remove Active Document",
+                on_click=remove_document,
+                icon=":material/delete:",
+                width="stretch",
+            )
 
 
 def render_document_answer() -> None:
@@ -146,62 +173,99 @@ def render_document_answer() -> None:
     if result is None:
         return
 
-    st.subheader("Answer")
+    with st.container(key="ss_document_answer"):
 
-    st.markdown(result["answer"])
+        render_document_answer_header()
 
-    if not result["sources"]:
-        return
+        st.markdown(
+            result["answer"],
+            unsafe_allow_html=False,
+        )
 
-    chunks = st.session_state["pdf_chunks"]
+        if not result["sources"]:
 
-    with st.expander("📚 View Retrieved Sources"):
-
-        for source in result["sources"]:
-
-            st.write(
-                f"**Page {source['page_number']}** "
-                f"— Chunk {source['chunk_id']}"
+            st.info(
+                "No matching source passages were returned "
+                "for this question."
             )
 
-            st.caption(
-                f"Similarity: {source['score']:.4f}"
-            )
+            return
 
-            matching_chunk = next(
-                (
-                    chunk
-                    for chunk in chunks
-                    if chunk["chunk_id"]
-                    == source["chunk_id"]
-                ),
-                None,
-            )
+        chunks = st.session_state["pdf_chunks"]
 
-            if matching_chunk:
-                st.text(matching_chunk["text"])
+        with st.expander("📚 View Retrieved Sources"):
 
-            st.divider()
+            for source in result["sources"]:
+
+                render_source_heading(
+                    page_number=source["page_number"],
+                    chunk_id=source["chunk_id"],
+                    score=source["score"],
+                )
+
+                matching_chunk = next(
+                    (
+                        chunk
+                        for chunk in chunks
+                        if chunk["chunk_id"]
+                        == source["chunk_id"]
+                    ),
+                    None,
+                )
+
+                if matching_chunk:
+                    st.text(matching_chunk["text"])
+
+                st.divider()
 
 
 def render_document_questions() -> None:
     """Handle document-based questions."""
 
-    st.subheader("🤖 Ask Questions About Your PDF")
-
-    question = st.text_area(
-        "Enter your question about the uploaded notes:",
-        placeholder=(
-            "Example: Explain primary keys "
-            "according to these notes."
-        ),
-        key="document_question",
+    render_section_heading(
+        "Study with Scribble",
+        "Discover answers directly from your lecture notes.",
     )
 
-    if st.button(
-        "Ask About Document",
-        type="primary",
-    ):
+    with st.container(key="ss_document_composer"):
+
+        st.caption(
+            f"Active AI provider: "
+            f"{get_provider(st.session_state).capitalize()}"
+        )
+
+        question = st.text_area(
+            "Enter your question about the uploaded notes:",
+            placeholder=(
+                "Example: Explain primary keys "
+                "according to these notes."
+            ),
+            key="document_question",
+            height=110,
+        )
+
+        left, right = st.columns([3, 2])
+
+        with left:
+
+            st.html(
+                """
+                <div class="ss-documents-note">
+                    Curiosity is the beginning of understanding.
+                </div>
+                """
+            )
+
+        with right:
+
+            submitted = st.button(
+                "Ask About Document",
+                type="primary",
+                width="stretch",
+                icon=":material/arrow_forward:",
+            )
+
+    if submitted:
 
         if not question.strip():
 
@@ -211,9 +275,13 @@ def render_document_questions() -> None:
 
             st.session_state.pop("document_result", None)
 
-            with st.spinner("Searching your lecture notes..."):
+            loading = st.empty()
 
-                try:
+            try:
+
+                with loading.container():
+
+                    render_document_thinking()
 
                     result = (
                         rag_answer_service.answer_from_document(
@@ -227,93 +295,105 @@ def render_document_questions() -> None:
                         )
                     )
 
-                    st.session_state["document_result"] = result
+                st.session_state["document_result"] = result
+
+            except Exception:
+
+                st.error(
+                    "Unable to generate the document answer."
+                )
+
+            else:
+
+                try:
+
+                    memory_service.record_learning_activity(
+                        interaction_type="document_question",
+                        topic=question.strip(),
+                        content=result["answer"],
+                    )
 
                 except Exception:
 
-                    st.error(
-                        "Unable to generate the document answer."
+                    st.warning(
+                        "The document answer was generated, "
+                        "but could not be saved to learning history."
                     )
 
-                else:
+            finally:
 
-                    try:
-
-                        memory_service.record_learning_activity(
-                            interaction_type="document_question",
-                            topic=question.strip(),
-                            content=result["answer"],
-                        )
-
-                    except Exception:
-
-                        st.warning(
-                            "The document answer was generated, "
-                            "but could not be saved to learning history."
-                        )
+                loading.empty()
 
     render_document_answer()
 
 
 def render() -> None:
-    """Render the study documents page."""
+    """Render the redesigned study documents page."""
 
-    st.header("📚 Study Documents")
+    load_stylesheet("documents.css")
 
-    st.write(
-        "Upload lecture notes, explore their content, "
-        "and ask questions about your study material."
-    )
+    with st.container(key="ss_documents_page"):
 
-    if has_active_document(st.session_state):
+        render_documents_header()
 
-        st.button(
-            "Remove Active Document",
-            on_click=remove_document,
+        render_section_heading(
+            "Add to your bookshelf",
+            "Keep your learning material close at hand.",
         )
 
-    uploaded_file = st.file_uploader(
-        "Choose a PDF file",
-        type=["pdf"],
-        help="Upload a text-based PDF containing lecture notes.",
-        key="document_uploader",
-    )
+        with st.container(key="ss_document_upload"):
 
-    if uploaded_file is not None:
-
-        try:
-
-            process_document(uploaded_file)
-
-        except Exception:
-
-            st.error(
-                "Unable to process this PDF. "
-                "Please select a valid, readable PDF file."
+            generation = st.session_state.get(
+                "document_upload_generation",
+                0,
             )
 
-            if has_active_document(st.session_state):
+            uploaded_file = st.file_uploader(
+                "Choose a PDF file",
+                type=["pdf"],
+                help=(
+                    "Upload a text-based PDF "
+                    "containing lecture notes."
+                ),
+                key=f"document_uploader_{generation}",
+            )
 
-                st.info(
-                    "Your previously processed document "
-                    "remains available."
+            st.caption(
+                "PDF documents only · Maximum file size: 100 MB"
+            )
+
+        if uploaded_file is not None:
+
+            try:
+
+                process_document(uploaded_file)
+
+            except Exception:
+
+                st.error(
+                    "Unable to process this PDF. "
+                    "Please select a valid, readable PDF file."
                 )
 
-    if not has_active_document(st.session_state):
+                if has_active_document(st.session_state):
 
-        st.info(
-            "Upload your lecture notes to begin studying."
-        )
+                    st.info(
+                        "Your previously processed document "
+                        "remains available."
+                    )
 
-        return
+        if not has_active_document(st.session_state):
 
-    render_document_information()
+            render_document_empty_state()
 
-    if has_searchable_document(st.session_state):
+            return
 
-        st.divider()
+        render_document_information()
 
-        render_document_questions()
+        if has_searchable_document(st.session_state):
+
+            render_document_questions()
+
 
 if __name__ == "__main__":
     render()

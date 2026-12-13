@@ -38,11 +38,13 @@ def load_stylesheet(filename: str) -> None:
     """Load a trusted application stylesheet."""
 
     allowed_stylesheets = {
-        "base.css",
-        "components.css",
-        "responsive.css",
-        "layout.css",
-        "home.css",
+    "base.css",
+    "components.css",
+    "responsive.css",
+    "layout.css",
+    "home.css",
+    "assistant.css",
+    "documents.css",
     }
 
     if filename not in allowed_stylesheets:

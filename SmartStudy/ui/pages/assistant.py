@@ -1,91 +1,149 @@
-"""General AI assistant page for SmartStudy."""
+"""Academic conversational interface for SmartStudy."""
 
 import streamlit as st
 
 from agent import smartstudy_agent
 from services import memory_service
+
+from ui.components.chat import (
+    render_agent_response,
+    render_assistant_header,
+    render_composer,
+    render_question,
+    render_suggested_prompts,
+    render_thinking_state,
+)
+
 from ui.session import (
     clear_assistant_state,
     get_provider,
 )
 
+from ui.theme import load_stylesheet
 
-def render() -> None:
-    """Render the general AI assistant interface."""
 
-    st.header("🤖 SmartStudy AI Assistant")
+def select_prompt(question: str) -> None:
+    """Populate the composer without automatically calling the AI."""
 
-    question = st.text_area(
-        "What would you like to learn?",
-        placeholder="Example: Which topic should I revise first?",
-        key="assistant_question",
-    )
+    st.session_state["assistant_question"] = question
 
-    if st.button("Ask SmartStudy", type="primary"):
 
-        if not question.strip():
-            st.warning("Please enter a question first.")
+def process_question(question: str) -> None:
+    """Execute the existing assistant workflow."""
 
-        else:
-            clear_assistant_state(st.session_state)
+    question = question.strip()
+
+    if not question:
+        st.warning("Please enter a question first.")
+        return
+
+    clear_assistant_state(st.session_state)
+
+    st.session_state.pop("assistant_submitted_question", None)
+    st.session_state.pop("assistant_history_save_failed", None)
+
+    loading = st.empty()
+
+    try:
+        with loading.container():
+
+            render_thinking_state()
 
             with st.spinner("SmartStudy is thinking..."):
 
-                try:
-                    response = smartstudy_agent.run_agent_with_status(
-                        question=question.strip(),
-                        provider=get_provider(st.session_state),
-                    )
-
-                    st.session_state["general_response"] = response
-
-                except Exception as error:
-                    st.error(
-                        "Something went wrong while processing "
-                        "your question."
-                    )
-
-                    st.caption(
-                        f"Technical details: {type(error).__name__}"
-                    )
-
-                else:
-                    if response.can_save_history:
-
-                        try:
-                            memory_service.record_learning_activity(
-                                interaction_type="general_question",
-                                topic=question.strip(),
-                                content=response.answer,
-                            )
-
-                        except Exception:
-                            st.warning(
-                                "Your answer was generated, but "
-                                "could not be saved to learning history."
-                            )
-
-    if "general_response" in st.session_state:
-
-        response = st.session_state["general_response"]
-
-        st.subheader("SmartStudy's Answer")
-
-        st.caption(
-            f"AI Provider: {response.provider.capitalize()}"
-        )
-
-        if response.status == "failed":
-            st.error(response.answer)
-
-        else:
-            if response.status == "partial":
-                st.warning(
-                    "The workflow was partially completed. "
-                    "Available learning results are shown below."
+                response = smartstudy_agent.run_agent_with_status(
+                    question=question,
+                    provider=get_provider(st.session_state),
                 )
 
-            st.markdown(response.answer)
+        st.session_state["general_response"] = response
+
+        st.session_state[
+            "assistant_submitted_question"
+        ] = question
+
+    except Exception as error:
+
+        st.error(
+            "Something went wrong while processing "
+            "your question."
+        )
+
+        st.caption(
+            f"Technical details: {type(error).__name__}"
+        )
+
+    else:
+
+        if response.can_save_history:
+
+            try:
+                memory_service.record_learning_activity(
+                    interaction_type="general_question",
+                    topic=question,
+                    content=response.answer,
+                )
+
+            except Exception:
+                st.session_state[
+                    "assistant_history_save_failed"
+                ] = True
+
+    finally:
+        loading.empty()
+
+
+def render_conversation() -> None:
+    """Display the latest submitted question and response."""
+
+    response = st.session_state.get("general_response")
+
+    if response is None:
+        return
+
+    question = st.session_state.get(
+        "assistant_submitted_question"
+    )
+
+    if question:
+        render_question(question)
+
+    render_agent_response(response)
+
+    if st.session_state.get("assistant_history_save_failed"):
+
+        st.warning(
+            "Your answer was generated, but "
+            "could not be saved to learning history."
+        )
+
+
+def render() -> None:
+    """Render the redesigned AI assistant page."""
+
+    load_stylesheet("assistant.css")
+
+    with st.container(key="ss_assistant_page"):
+
+        render_assistant_header(
+            get_provider(st.session_state)
+        )
+
+        if "general_response" not in st.session_state:
+            render_suggested_prompts(select_prompt)
+
+        conversation = st.container()
+
+        question, submitted = render_composer()
+
+        if submitted:
+
+            with conversation:
+                process_question(question)
+
+        with conversation:
+            render_conversation()
+
 
 if __name__ == "__main__":
     render()
