@@ -15,7 +15,10 @@ from agent.logging_config import configure_agent_logging
 from agent.execution_guard import ExecutionGuard
 from agent.retry_handler import GroqRetryHandler
 from tools.tool_schemas import TOOL_SCHEMAS
-from agent.system_prompt import SYSTEM_MESSAGE
+from agent.system_prompt import (
+    SYSTEM_MESSAGE,
+    FINAL_RESPONSE_INSTRUCTION
+)
 
 from agent.error_handler import (
     handle_provider_exception,
@@ -132,10 +135,7 @@ def run_groq_agent(messages):
     # Request a final answer without providing additional tools.
     messages.append({
         "role": "user",
-        "content": (
-            "Provide your final answer using the available "
-            "tool results. Acknowledge any missing information."
-        )
+        "content": FINAL_RESPONSE_INSTRUCTION
     })
 
     # Apply the same retry budget to the final API request.
@@ -229,10 +229,7 @@ def run_ollama_agent(messages):
     # Request a final answer without providing additional tools.
     messages.append({
         "role": "user",
-        "content": (
-            "Provide your final answer using the available "
-            "tool results. Acknowledge any missing information."
-        )
+        "content": FINAL_RESPONSE_INSTRUCTION
     })
 
     final_response = client.chat(

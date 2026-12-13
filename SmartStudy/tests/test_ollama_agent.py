@@ -14,7 +14,7 @@ from agent.smartstudy_agent import (
     MAX_TOOL_ROUNDS,
     OLLAMA_TIMEOUT
 )
-
+from agent.system_prompt import FINAL_RESPONSE_INSTRUCTION
 from agent.execution_guard import MAX_TOOL_CALLS
 
 
@@ -569,6 +569,197 @@ class TestOllamaAgent(unittest.TestCase):
         result = run_ollama_agent(self.messages)
 
         self.assertEqual(result, "")
+
+        client.chat.assert_called_once()
+
+            # -----------------------------------------------------
+    # Incomplete Workflow Response Tests
+    # -----------------------------------------------------
+
+    @patch("agent.smartstudy_agent.MAX_TOOL_ROUNDS", 1)
+    @patch("agent.execution_guard.execute_agent_tool")
+    @patch("agent.smartstudy_agent.OllamaClient")
+    def test_final_instruction_after_round_limit(
+        self,
+        mock_ollama,
+        mock_execute
+    ):
+
+        mock_execute.return_value = self.mock_tool_result
+
+        client = mock_ollama.return_value
+
+        tool_call = self.create_tool_call(
+            "get_quiz_performance_summary"
+        )
+
+        client.chat.side_effect = [
+            self.create_response(tool_calls=[tool_call]),
+            self.create_response(content="Partial answer.")
+        ]
+
+        run_ollama_agent(self.messages)
+
+        final_request = client.chat.call_args.kwargs
+
+        self.assertEqual(
+            final_request["messages"][-1],
+            {
+                "role": "user",
+                "content": FINAL_RESPONSE_INSTRUCTION
+            }
+        )
+
+        self.assertNotIn("tools", final_request)
+
+        self.assertEqual(client.chat.call_count, 2)
+
+    @patch("agent.execution_guard.execute_agent_tool")
+    @patch("agent.smartstudy_agent.OllamaClient")
+    def test_final_instruction_after_tool_budget(
+        self,
+        mock_ollama,
+        mock_execute
+    ):
+
+        mock_execute.return_value = {"success": True}
+
+        client = mock_ollama.return_value
+
+        tool_calls = [
+            self.create_tool_call(
+                "get_personalized_study_plan",
+                {"total_minutes": number + 1}
+            )
+            for number in range(MAX_TOOL_CALLS + 1)
+        ]
+
+        client.chat.side_effect = [
+            self.create_response(tool_calls=tool_calls),
+            self.create_response(content="Partial answer.")
+        ]
+
+        run_ollama_agent(self.messages)
+
+        final_request = client.chat.call_args.kwargs
+
+        self.assertEqual(
+            final_request["messages"][-1]["content"],
+            FINAL_RESPONSE_INSTRUCTION
+        )
+
+        self.assertNotIn("tools", final_request)
+
+        self.assertEqual(
+            mock_execute.call_count,
+            MAX_TOOL_CALLS
+        )
+
+        self.assertEqual(client.chat.call_count, 2)
+
+    @patch("agent.smartstudy_agent.MAX_TOOL_ROUNDS", 1)
+    @patch("agent.execution_guard.execute_agent_tool")
+    @patch("agent.smartstudy_agent.OllamaClient")
+    def test_partial_workflow_preserves_successful_results(
+        self,
+        mock_ollama,
+        mock_execute
+    ):
+
+        mock_execute.side_effect = [
+            self.mock_tool_result,
+            RuntimeError("Simulated planning failure")
+        ]
+
+        client = mock_ollama.return_value
+
+        progress_tool = self.create_tool_call(
+            "get_quiz_performance_summary"
+        )
+
+        planning_tool = self.create_tool_call(
+            "get_daily_study_schedule",
+            {
+                "minutes_per_day": 45,
+                "number_of_days": 3
+            }
+        )
+
+        client.chat.side_effect = [
+            self.create_response(
+                tool_calls=[progress_tool, planning_tool]
+            ),
+            self.create_response(
+                content="Partial learning report."
+            )
+        ]
+
+        run_ollama_agent(self.messages)
+
+        final_request = client.chat.call_args.kwargs
+
+        tool_messages = [
+            message
+            for message in final_request["messages"]
+            if message["role"] == "tool"
+        ]
+
+        self.assertEqual(len(tool_messages), 2)
+
+        self.assertEqual(
+            tool_messages[0]["tool_name"],
+            "get_quiz_performance_summary"
+        )
+
+        self.assertEqual(
+            json.loads(tool_messages[0]["content"]),
+            self.mock_tool_result
+        )
+
+        self.assertEqual(
+            tool_messages[1]["tool_name"],
+            "get_daily_study_schedule"
+        )
+
+        failed_result = json.loads(
+            tool_messages[1]["content"]
+        )
+
+        self.assertFalse(failed_result["success"])
+
+        self.assertEqual(
+            final_request["messages"][-1]["content"],
+            FINAL_RESPONSE_INSTRUCTION
+        )
+
+        self.assertNotIn("tools", final_request)
+
+    @patch("agent.smartstudy_agent.OllamaClient")
+    def test_direct_response_has_no_limit_instruction(
+        self,
+        mock_ollama
+    ):
+
+        client = mock_ollama.return_value
+
+        client.chat.return_value = self.create_response(
+            content="A primary key uniquely identifies a row."
+        )
+
+        result = run_ollama_agent(self.messages)
+
+        self.assertEqual(
+            result,
+            "A primary key uniquely identifies a row."
+        )
+
+        self.assertFalse(
+            any(
+                message.get("content")
+                == FINAL_RESPONSE_INSTRUCTION
+                for message in self.messages
+            )
+        )
 
         client.chat.assert_called_once()
 

@@ -175,3 +175,48 @@ RESPONSE GUIDELINES:
 - Keep responses concise but sufficiently informative.
 """.strip(),
 }
+
+# ---------------------------------------------------------
+# Final Response Instructions for Limited Workflows
+# ---------------------------------------------------------
+
+FINAL_RESPONSE_INSTRUCTION = (
+    "Tool execution has ended because the available execution "
+    "limit has been reached. Provide a final answer to the "
+    "student's original request using the available tool results.\n\n"
+
+    "Follow these requirements:\n"
+
+    "1. Use successful tool results as the basis for "
+    "personalized conclusions.\n"
+
+    "2. Clearly identify requested information or deliverables "
+    "that remain unavailable, incomplete or unsuccessful.\n"
+
+    "3. Do not treat failed tool results as verified "
+    "learning data.\n"
+
+    "4. Never invent student scores, quiz attempts, learning "
+    "history, classifications, recommendations or study "
+    "allocations.\n"
+
+    "5. If the required planning tool has not returned a "
+    "successful and usable result, explicitly state that "
+    "the personalized study plan or schedule could not "
+    "be generated.\n"
+
+    "6. Preserve exact study durations and allocations "
+    "from successful planning tool results.\n"
+
+    "7. Provide verified information as a partial answer "
+    "when the complete workflow cannot be finished.\n"
+
+    "8. Clearly distinguish supplementary general educational "
+    "advice from personalized tool-derived information.\n"
+
+    "9. Do not claim that incomplete actions or deliverables "
+    "have been successfully completed.\n"
+
+    "10. Keep the final response clear, supportive "
+    "and concise."
+)
