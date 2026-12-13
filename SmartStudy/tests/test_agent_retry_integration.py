@@ -20,6 +20,41 @@ class TestAgentRetryIntegration(unittest.TestCase):
     workflow using simulated API responses.
     """
 
+
+    def create_progress_result(self):
+        """Return realistic student progress tool data."""
+
+        return {
+            "overall_performance": {
+                "total_quizzes": 6,
+                "correct_answers": 3,
+                "incorrect_answers": 3,
+                "accuracy": 50.0
+            },
+            "scores": {
+                "primary keys": 66.67,
+                "foreign key": 0.0
+            },
+            "topic_assessments": [
+                {
+                    "topic": "primary keys",
+                    "total_quizzes": 3,
+                    "correct_answers": 2,
+                    "accuracy": 66.67,
+                    "classification": "Developing"
+                },
+                {
+                    "topic": "foreign key",
+                    "total_quizzes": 1,
+                    "correct_answers": 0,
+                    "accuracy": 0.0,
+                    "classification": "Insufficient Data"
+                }
+            ],
+            "weakest_topic": "primary keys",
+            "weakest_score": 66.67
+        }
+
     def create_rate_limit_error(self, delay=5):
 
         request = httpx.Request(
@@ -127,12 +162,7 @@ class TestAgentRetryIntegration(unittest.TestCase):
 
         mock_getenv.return_value = "test-api-key"
 
-        tool_result = {
-            "overall_performance": {
-                "accuracy": 50.0,
-                "total_quizzes": 6
-            }
-        }
+        tool_result = self.create_progress_result()
 
         mock_tool.return_value = tool_result
 
@@ -155,10 +185,10 @@ class TestAgentRetryIntegration(unittest.TestCase):
             provider="groq"
         )
 
-        self.assertEqual(
-            result,
-            "Your overall quiz accuracy is 50%."
-        )
+        self.assertIn("Verified Learning Results", result)
+        self.assertIn("Overall accuracy: 50.00%", result)
+        self.assertIn("Total quizzes: 6", result)
+        self.assertNotIn("Workflow Limitations", result)
 
         self.assertEqual(create.call_count, 3)
 
@@ -210,7 +240,7 @@ class TestAgentRetryIntegration(unittest.TestCase):
 
         mock_getenv.return_value = "test-api-key"
 
-        mock_tool.return_value = {"accuracy": 50.0}
+        mock_tool.return_value = self.create_progress_result()
 
         create = (
             mock_groq.return_value.chat.completions.create
@@ -229,7 +259,10 @@ class TestAgentRetryIntegration(unittest.TestCase):
             provider="groq"
         )
 
-        self.assertEqual(result, "Final answer recovered.")
+        self.assertIn("Verified Learning Results", result)
+        self.assertIn("Overall accuracy: 50.00%", result)
+        self.assertIn("Classification: Insufficient Data", result)
+        self.assertNotIn("Workflow Limitations", result)
         self.assertEqual(create.call_count, 3)
 
         mock_tool.assert_called_once()
@@ -258,7 +291,7 @@ class TestAgentRetryIntegration(unittest.TestCase):
     ):
 
         mock_getenv.return_value = "test-api-key"
-        mock_tool.return_value = {"accuracy": 50.0}
+        mock_tool.return_value = self.create_progress_result()
 
         create = (
             mock_groq.return_value.chat.completions.create
@@ -280,6 +313,10 @@ class TestAgentRetryIntegration(unittest.TestCase):
 
         self.assertIn("rate limit", result)
         self.assertIn("Ollama", result)
+
+        self.assertIn("Overall accuracy: 50.00%", result)
+        self.assertIn("verified learning results", result)
+        self.assertNotIn("Simulated sensitive provider information", result)
 
         self.assertEqual(create.call_count, 4)
         self.assertEqual(mock_sleep.call_count, 2)

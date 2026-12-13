@@ -13,6 +13,11 @@ from ollama import Client as OllamaClient
 
 from agent.logging_config import configure_agent_logging
 from agent.execution_guard import ExecutionGuard
+from agent.response_formatter import (
+    build_verified_fallback,
+    build_grounded_response,
+    describe_workflow_limitations
+)
 from agent.retry_handler import GroqRetryHandler
 from tools.tool_schemas import TOOL_SCHEMAS
 from agent.system_prompt import (
@@ -44,7 +49,7 @@ OLLAMA_TIMEOUT = 120.0
 # Groq Multi-Step Agent
 # ---------------------------------------------------------
 
-def run_groq_agent(messages):
+def run_groq_agent(messages, guard=None):
     """
     Execute a multi-step agentic workflow using Groq.
 
@@ -66,7 +71,8 @@ def run_groq_agent(messages):
     )
 
     # Create an independent execution guard.
-    guard = ExecutionGuard()
+    if guard is None:
+        guard = ExecutionGuard()
 
     # Create a shared retry budget for this workflow.
     retry_handler = GroqRetryHandler()
@@ -152,7 +158,7 @@ def run_groq_agent(messages):
 # Ollama Multi-Step Agent
 # ---------------------------------------------------------
 
-def run_ollama_agent(messages):
+def run_ollama_agent(messages, guard=None):
     """
     Execute a multi-step agentic workflow using Ollama.
 
@@ -166,7 +172,8 @@ def run_ollama_agent(messages):
     )
 
     # Create an independent execution guard.
-    guard = ExecutionGuard()
+    if guard is None:
+        guard = ExecutionGuard()
 
     for round_number in range(1, MAX_TOOL_ROUNDS + 1):
 
@@ -265,20 +272,46 @@ def run_agent(question: str, provider: str = "groq") -> str:
         {"role": "user", "content": question}
     ]
 
+    guard = ExecutionGuard()
+
     try:
 
         if provider == "groq":
-            response = run_groq_agent(messages)
+            response = run_groq_agent(messages, guard)
 
         else:
-            response = run_ollama_agent(messages)
+            response = run_ollama_agent(messages, guard)
 
         # Ensure the provider returned a meaningful response.
-        return ensure_valid_response(response, provider)
+        grounded_response = build_grounded_response(
+            guard.cached_results,
+            response,
+            guard.failed_attempts
+        )
+
+        return ensure_valid_response(
+            grounded_response,
+            provider
+        )
 
     except Exception as exception:
 
-        return handle_provider_exception(
+        provider_message = handle_provider_exception(
             provider,
             exception
         )
+
+        fallback = build_verified_fallback(
+            guard.cached_results,
+            provider_message
+        )
+
+        limitations = describe_workflow_limitations(
+            guard.cached_results,
+            guard.failed_attempts
+        )
+
+        if limitations:
+            fallback += "\n\n" + limitations
+
+        return fallback

@@ -36,8 +36,26 @@ class ExecutionGuard:
 
         self.tool_call_count = 0
         self.cached_results = {}
+        self.failed_attempts = []
 
     def execute(self, name, arguments=None):
+        """Execute a tool and retain unsuccessful attempts."""
+
+        result = self._execute(name, arguments)
+
+        if (
+            isinstance(result, dict)
+            and result.get("success") is False
+        ):
+            from agent.tool_logger import sanitize_tool_name
+
+            self.failed_attempts.append({
+                "tool": sanitize_tool_name(name)
+            })
+
+        return result
+
+    def _execute(self, name, arguments=None):
 
         # Start measuring the complete tool attempt.
         start_time = start_execution_timer()
