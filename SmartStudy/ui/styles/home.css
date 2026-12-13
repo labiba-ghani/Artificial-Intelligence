@@ -1,0 +1,1084 @@
+/*
+ * SmartStudy — Illustrated Home Dashboard
+ * Cozy Academic × Playful Minimalism
+ */
+
+.st-key-ss_home_dashboard {
+    --home-text: light-dark(#302D2A, #F5EFDF);
+    --home-muted: light-dark(#52616B, #B6C5CC);
+    --home-surface: light-dark(#FFFFFF, #263944);
+    --home-border: light-dark(#D6D5C9, #465D69);
+
+    --home-blue: light-dark(#DCECF3, #304651);
+    --home-blush: light-dark(#F2DCD3, #493B40);
+    --home-green: light-dark(#DDE8D9, #30483F);
+    --home-neutral: light-dark(#F2E8D6, #343E47);
+
+    --home-accent: light-dark(#214D3B, #A5CCE5);
+    --home-accent-text: light-dark(#FAF7EB, #19252E);
+
+    --home-high: light-dark(#A43838, #F0A09A);
+    --home-medium: light-dark(#86540E, #E8C580);
+    --home-low: light-dark(#214D3B, #92B6A0);
+}
+
+/* Welcome banner */
+
+.st-key-ss_welcome {
+    background: var(--home-blue);
+    color: var(--home-text);
+    border: 1px solid var(--home-border);
+    border-radius: 28px;
+    padding: 24px 28px 8px;
+    overflow: hidden;
+}
+
+.ss-welcome-copy {
+    padding: 8px 0;
+}
+
+.ss-welcome-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--home-muted);
+    margin-bottom: 14px;
+}
+
+.ss-welcome-note {
+    font-family: var(--ss-font-brand);
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--home-accent);
+    margin-bottom: 8px;
+}
+
+.ss-welcome-copy .ss-welcome-title {
+    font-family: var(--ss-font-heading);
+    font-size: clamp(1.9rem, 3vw, 2.9rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--home-text);
+    padding: 0;
+    margin: 0 0 16px;
+}
+
+.ss-welcome-description {
+    color: var(--home-muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    max-width: 500px;
+}
+
+.st-key-ss_welcome
+[data-testid="stPageLink"] a {
+    background: var(--home-accent);
+    color: var(--home-accent-text);
+    width: fit-content;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.st-key-ss_welcome
+[data-testid="stPageLink"] a * {
+    color: var(--home-accent-text);
+}
+
+/* Browser-adaptive artwork */
+
+.st-key-ss_home_dashboard .ss-artwork {
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.st-key-ss_home_dashboard .ss-artwork-light,
+.st-key-ss_home_dashboard .ss-artwork-dark {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Original illustrated ribbon */
+
+.ss-academic-ribbon {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.ss-academic-ribbon img {
+    max-height: 110px;
+    object-fit: contain;
+}
+
+/* Academic section headings */
+
+.ss-home-section-heading {
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
+
+.ss-home-section-heading h2 {
+    font-family: var(--ss-font-heading);
+    color: var(--home-text);
+    font-size: 1.65rem;
+    line-height: 1.35;
+    margin: 0;
+    padding: 0;
+}
+
+.ss-home-section-heading p {
+    font-family: var(--ss-font-brand);
+    font-size: 1.25rem;
+    color: var(--home-muted);
+    margin: 4px 0 0;
+}
+
+/* Notebook-style statistic cards */
+
+.st-key-ss_home_dashboard .ss-stat-card {
+    border: 1px solid var(--home-border);
+    border-radius: 20px;
+    padding: 20px;
+    min-height: 170px;
+    color: var(--home-text);
+}
+
+.st-key-ss_home_dashboard
+.ss-stat-card.ss-accent-blue {
+    background: var(--home-blue);
+}
+
+.st-key-ss_home_dashboard
+.ss-stat-card.ss-accent-blush {
+    background: var(--home-blush);
+}
+
+.st-key-ss_home_dashboard
+.ss-stat-card.ss-accent-green {
+    background: var(--home-green);
+}
+
+.st-key-ss_home_dashboard .ss-stat-icon {
+    font-size: 1.8rem;
+    color: var(--home-accent);
+}
+
+.st-key-ss_home_dashboard .ss-stat-value {
+    font-family: var(--ss-font-heading);
+    font-size: 2.1rem;
+    font-weight: 600;
+    color: var(--home-text);
+}
+
+.st-key-ss_home_dashboard .ss-stat-label {
+    font-size: 0.9rem;
+    color: var(--home-text);
+}
+
+.st-key-ss_home_dashboard .ss-stat-description {
+    font-size: 0.78rem;
+    color: var(--home-muted);
+}
+
+/* Illustrated quick actions */
+
+.st-key-ss_home_action_blue,
+.st-key-ss_home_action_blush,
+.st-key-ss_home_action_green,
+.st-key-ss_home_action_neutral {
+    border: 1px solid var(--home-border);
+    border-radius: 22px;
+    padding: 20px;
+    min-height: 270px;
+    transition: transform 200ms ease;
+}
+
+.st-key-ss_home_action_blue {
+    background: var(--home-blue);
+}
+
+.st-key-ss_home_action_blush {
+    background: var(--home-blush);
+}
+
+.st-key-ss_home_action_green {
+    background: var(--home-green);
+}
+
+.st-key-ss_home_action_neutral {
+    background: var(--home-neutral);
+}
+
+.ss-home-action-art {
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ss-home-action-art img {
+    max-height: 125px;
+    object-fit: contain;
+}
+
+.ss-home-action-copy h3 {
+    font-family: var(--ss-font-heading);
+    font-size: 1.25rem;
+    color: var(--home-text);
+    margin: 0;
+    padding: 0;
+}
+
+.ss-home-action-copy p {
+    color: var(--home-muted);
+    font-size: 0.9rem;
+    margin: 6px 0;
+}
+
+/* Learning journal */
+
+.ss-home-activity {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--home-border);
+    border-radius: 16px;
+    background: var(--home-surface);
+}
+
+.ss-activity-icon {
+    background: var(--home-blue);
+    color: var(--home-accent);
+    border-radius: 12px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.ss-activity-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ss-activity-label {
+    font-size: 0.75rem;
+    color: var(--home-muted);
+    margin-bottom: 5px;
+}
+
+.ss-activity-topic {
+    font-size: 0.92rem;
+    color: var(--home-text);
+    line-height: 1.5;
+}
+
+.ss-activity-date {
+    font-size: 0.72rem;
+    color: var(--home-muted);
+    margin-top: 8px;
+}
+
+/* Revision priority cards */
+
+.ss-revision-card {
+    background: var(--home-surface);
+    border: 1px solid var(--home-border);
+    border-left: 4px solid var(--priority-color);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.ss-priority-high {
+    --priority-color: var(--home-high);
+}
+
+.ss-priority-medium {
+    --priority-color: var(--home-medium);
+}
+
+.ss-priority-low {
+    --priority-color: var(--home-low);
+}
+
+.ss-priority-unknown {
+    --priority-color: var(--home-muted);
+}
+
+.ss-revision-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ss-revision-top h3 {
+    font-family: var(--ss-font-heading);
+    font-size: 1rem;
+    color: var(--home-text);
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+}
+
+.ss-priority-label {
+    color: var(--priority-color);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.ss-revision-accuracy {
+    font-size: 0.78rem;
+    color: var(--home-muted);
+    margin-top: 12px;
+}
+
+.ss-revision-progress {
+    width: 100%;
+    height: 8px;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--home-border);
+    accent-color: var(--priority-color);
+}
+
+.ss-revision-progress::-webkit-progress-bar {
+    background: var(--home-border);
+}
+
+.ss-revision-progress::-webkit-progress-value {
+    background: var(--priority-color);
+    border-radius: 999px;
+}
+
+.ss-revision-progress::-moz-progress-bar {
+    background: var(--priority-color);
+}
+
+.ss-revision-card p {
+    font-size: 0.88rem;
+    color: var(--home-text);
+    line-height: 1.6;
+    margin: 10px 0 0;
+}
+
+/* Illustrated empty states */
+
+.ss-home-empty {
+    text-align: center;
+    background: var(--home-surface);
+    border: 1px dashed var(--home-border);
+    border-radius: 20px;
+    padding: 24px;
+}
+
+.ss-home-empty h3 {
+    font-family: var(--ss-font-heading);
+    color: var(--home-text);
+    font-size: 1.1rem;
+}
+
+.ss-home-empty p {
+    color: var(--home-muted);
+    font-size: 0.88rem;
+}
+
+/* Academic footer */
+
+.ss-home-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 24px;
+    margin-top: 24px;
+    border-top: 1px solid var(--home-border);
+}
+
+.ss-home-footer h3 {
+    font-family: var(--ss-font-brand);
+    font-size: 1.9rem;
+    color: var(--home-accent);
+    margin: 0;
+    padding: 0;
+}
+
+.ss-home-footer p {
+    font-size: 0.85rem;
+    color: var(--home-muted);
+}
+
+/* Keyboard accessibility */
+
+.st-key-ss_home_dashboard a:focus-visible {
+    outline: 2px solid var(--home-accent);
+    outline-offset: 3px;
+}
+
+/* Gentle interactions */
+
+@media (hover: hover) {
+    .st-key-ss_home_action_blue:hover,
+    .st-key-ss_home_action_blush:hover,
+    .st-key-ss_home_action_green:hover,
+    .st-key-ss_home_action_neutral:hover {
+        transform: translateY(-3px);
+    }
+}
+
+/* Responsive foundations */
+
+@media (max-width: 768px) {
+
+    .st-key-ss_welcome {
+        padding: 18px;
+    }
+
+    .ss-welcome-copy .ss-welcome-title {
+        font-size: 1.9rem;
+    }
+
+    .ss-welcome-note {
+        font-size: 1.4rem;
+    }
+
+    .ss-home-section-heading h2 {
+        font-size: 1.4rem;
+    }
+
+    .ss-home-footer {
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-key-ss_home_dashboard * {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+/* ==========================================
+   PROFESSIONAL HOME COMPOSITION
+   ========================================== */
+
+.st-key-ss_home_dashboard {
+    container-type: inline-size;
+
+    --home-paper:
+        light-dark(#FFFDF5, #263944);
+
+    --home-shadow:
+        light-dark(
+            rgba(48, 45, 42, 0.06),
+            rgba(0, 0, 0, 0.12)
+        );
+}
+
+/* Consistent dashboard spacing */
+
+.st-key-ss_home_dashboard
+[data-testid="stVerticalBlock"] {
+    gap: 0.65rem;
+}
+
+
+/* ==========================================
+   EDITORIAL WELCOME BANNER
+   ========================================== */
+
+.st-key-ss_welcome {
+    position: relative;
+    isolation: isolate;
+    border-radius: 24px;
+    padding: 22px 26px 10px;
+
+    background-color: var(--home-blue);
+
+    background-image: radial-gradient(
+        circle,
+        light-dark(
+            rgba(82, 118, 139, 0.12),
+            rgba(165, 204, 229, 0.07)
+        ) 0.65px,
+        transparent 0.65px
+    );
+
+    background-size: 9px 9px;
+}
+
+.ss-welcome-copy {
+    padding: 0;
+}
+
+.ss-welcome-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 8px;
+}
+
+.ss-welcome-note {
+    font-size: 1.6rem;
+    margin-bottom: 5px;
+}
+
+.ss-welcome-copy .ss-welcome-title {
+    font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+    line-height: 1.18;
+    margin-bottom: 10px;
+}
+
+.ss-welcome-description {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    max-width: 440px;
+}
+
+.st-key-ss_welcome
+[data-testid="stPageLink"] a {
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    min-height: 38px;
+    transition: transform 160ms ease;
+}
+
+/* Scribble hero artwork */
+
+.st-key-ss_welcome
+[data-testid="stHorizontalBlock"]
+.ss-adaptive-artwork {
+    width: min(100%, 240px);
+    height: 205px;
+    aspect-ratio: auto;
+    background-size: contain;
+    background-position: center;
+}
+
+
+/* ==========================================
+   DECORATIVE ACADEMIC WAVE
+   ========================================== */
+
+.ss-academic-ribbon {
+    width: 100%;
+    max-width: 100%;
+    height: 72px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.ss-academic-ribbon .ss-adaptive-artwork {
+    width: 100%;
+    max-width: 100%;
+    height: 72px;
+    aspect-ratio: auto;
+
+    background-size: 100% auto;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    margin: 0;
+    transform: none;
+}
+
+.ss-academic-ribbon
+.ss-adaptive-artwork:hover {
+    transform: none;
+}
+
+
+/* ==========================================
+   EDITORIAL SECTION HEADINGS
+   ========================================== */
+
+.ss-home-section-heading {
+    margin: 12px 0 3px;
+}
+
+.ss-home-section-heading h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.ss-home-section-heading p {
+    font-size: 1.1rem;
+    margin-top: 2px;
+}
+
+
+/* ==========================================
+   PREMIUM NOTEBOOK STATISTICS
+   ========================================== */
+
+.st-key-ss_home_dashboard .ss-stat-card {
+    min-height: 135px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+
+    box-shadow: 0 3px 8px var(--home-shadow);
+}
+
+.st-key-ss_home_dashboard
+.ss-stat-card::after {
+    content: "";
+    position: absolute;
+    top: -20px;
+    right: -20px;
+
+    width: 75px;
+    height: 75px;
+
+    border: 1px solid var(--home-border);
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+.st-key-ss_home_dashboard .ss-stat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1.15rem;
+    border-radius: 10px;
+    margin-bottom: 7px;
+}
+
+.st-key-ss_home_dashboard .ss-stat-value {
+    font-size: 1.8rem;
+    margin: 2px 0;
+}
+
+.st-key-ss_home_dashboard .ss-stat-label {
+    font-size: 0.8rem;
+}
+
+.st-key-ss_home_dashboard
+.ss-stat-description {
+    font-size: 0.72rem;
+    line-height: 1.4;
+}
+
+
+/* ==========================================
+   ILLUSTRATED QUICK ACTIONS
+   ========================================== */
+
+.st-key-ss_home_action_blue,
+.st-key-ss_home_action_blush,
+.st-key-ss_home_action_green,
+.st-key-ss_home_action_neutral {
+    min-height: 190px;
+    padding: 12px 14px;
+    border-radius: 18px;
+
+    box-shadow: 0 3px 8px var(--home-shadow);
+
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.ss-home-action-art {
+    height: 82px;
+    overflow: hidden;
+}
+
+.ss-home-action-art .ss-adaptive-artwork {
+    width: 110px;
+    height: 82px;
+    aspect-ratio: auto;
+    background-size: contain;
+}
+
+.ss-home-action-copy h3 {
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+.ss-home-action-copy p {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    margin: 4px 0;
+}
+
+.st-key-ss_home_action_blue
+[data-testid="stPageLink"] a,
+.st-key-ss_home_action_blush
+[data-testid="stPageLink"] a,
+.st-key-ss_home_action_green
+[data-testid="stPageLink"] a,
+.st-key-ss_home_action_neutral
+[data-testid="stPageLink"] a {
+    font-size: 0.76rem;
+    font-weight: 600;
+    min-height: 32px;
+    padding: 5px 8px;
+    border-radius: 8px;
+
+    background: light-dark(
+        rgba(255, 255, 255, 0.4),
+        rgba(255, 255, 255, 0.05)
+    );
+}
+
+
+/* ==========================================
+   LEARNING JOURNAL
+   ========================================== */
+
+.ss-home-activity {
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 12px;
+    background: var(--home-paper);
+}
+
+.ss-activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 1rem;
+}
+
+.ss-activity-label {
+    font-size: 0.7rem;
+    margin-bottom: 3px;
+}
+
+.ss-activity-topic {
+    font-size: 0.83rem;
+    line-height: 1.4;
+}
+
+.ss-activity-date {
+    font-size: 0.68rem;
+    margin-top: 4px;
+}
+
+
+/* ==========================================
+   REVISION PRIORITIES
+   ========================================== */
+
+.ss-revision-card {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--home-paper);
+}
+
+.ss-revision-top h3 {
+    font-size: 0.92rem;
+}
+
+.ss-priority-label {
+    font-size: 0.68rem;
+}
+
+.ss-revision-accuracy {
+    font-size: 0.73rem;
+    margin-top: 8px;
+}
+
+.ss-revision-progress {
+    height: 6px;
+}
+
+.ss-revision-card p {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+
+/* ==========================================
+   ILLUSTRATED EMPTY STATES
+   ========================================== */
+
+.ss-home-empty {
+    padding: 16px;
+    border-radius: 16px;
+}
+
+.ss-home-empty .ss-adaptive-artwork {
+    width: 100px;
+    height: 80px;
+    aspect-ratio: auto;
+}
+
+
+/* ==========================================
+   ACADEMIC ENCOURAGEMENT FOOTER
+   ========================================== */
+
+.ss-home-footer {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 16px;
+
+    padding: 12px 18px;
+    margin-top: 12px;
+
+    border: 1px solid var(--home-border);
+    border-radius: 18px;
+    background: var(--home-neutral);
+}
+
+.ss-home-footer .ss-adaptive-artwork {
+    width: 90px;
+    height: 76px;
+    aspect-ratio: auto;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.ss-home-footer h3 {
+    font-size: 1.5rem;
+}
+
+.ss-home-footer p {
+    font-size: 0.78rem;
+    margin: 4px 0 0;
+}
+
+
+/* ==========================================
+   PROFESSIONAL INTERACTIONS
+   ========================================== */
+
+@media (hover: hover) {
+
+    .st-key-ss_welcome
+    [data-testid="stPageLink"] a:hover {
+        transform: translateY(-2px);
+    }
+
+    .st-key-ss_home_action_blue:hover,
+    .st-key-ss_home_action_blush:hover,
+    .st-key-ss_home_action_green:hover,
+    .st-key-ss_home_action_neutral:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px var(--home-shadow);
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVE COMPOSITION
+   ========================================== */
+
+@container (max-width: 700px) {
+
+    .st-key-ss_welcome {
+        padding: 18px;
+    }
+
+    .ss-welcome-copy .ss-welcome-title {
+        font-size: 1.9rem;
+    }
+
+    .st-key-ss_welcome
+    [data-testid="stHorizontalBlock"]
+    .ss-adaptive-artwork {
+        height: 160px;
+    }
+
+    .ss-academic-ribbon,
+    .ss-academic-ribbon .ss-adaptive-artwork {
+        height: 48px;
+    }
+
+    .ss-home-footer {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .st-key-ss_home_dashboard * {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* SMARTSTUDY FINAL EDITORIAL COMPOSITION */
+
+.st-key-ss_welcome {
+    padding: 18px 24px 10px;
+}
+
+.st-key-ss_welcome
+[data-testid="stVerticalBlock"] {
+    gap: 0.45rem;
+}
+
+.ss-welcome-eyebrow {
+    margin-bottom: 6px;
+}
+
+.ss-welcome-note {
+    margin-bottom: 4px;
+}
+
+.ss-welcome-copy .ss-welcome-title {
+    font-size: clamp(1.8rem, 2.7vw, 2.4rem);
+    margin-bottom: 8px;
+}
+
+.ss-welcome-description {
+    margin-bottom: 0;
+}
+
+.st-key-ss_welcome
+[data-testid="stHorizontalBlock"]
+.ss-adaptive-artwork {
+    width: min(100%, 250px);
+    height: 190px;
+}
+
+/* Complete academic illustration */
+
+.ss-academic-ribbon {
+    height: 76px;
+    overflow: hidden;
+}
+
+.ss-academic-ribbon .ss-adaptive-artwork {
+    width: 100%;
+    height: 76px;
+    aspect-ratio: auto;
+    background-size: contain;
+    background-position: center bottom;
+}
+
+/* Responsive four-column action grid */
+
+.st-key-ss_quick_actions
+[data-testid="stHorizontalBlock"] {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+}
+
+.st-key-ss_quick_actions
+[data-testid="stColumn"] {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.st-key-ss_quick_actions
+[data-testid="stColumn"]
+[data-testid="stVerticalBlock"] {
+    height: 100%;
+}
+
+/* Consistent action cards */
+
+.st-key-ss_home_action_blue,
+.st-key-ss_home_action_blush,
+.st-key-ss_home_action_green,
+.st-key-ss_home_action_neutral {
+    min-height: 210px;
+    height: 100%;
+    padding: 14px;
+    border-radius: 18px;
+}
+
+.ss-home-action-art {
+    height: 88px;
+}
+
+.ss-home-action-art .ss-adaptive-artwork {
+    width: 120px;
+    height: 88px;
+}
+
+.ss-home-action-copy {
+    min-height: 66px;
+}
+
+.ss-home-action-copy h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.ss-home-action-copy p {
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.st-key-ss_quick_actions
+[data-testid="stPageLink"] a {
+    width: 100%;
+    min-height: 36px;
+    border: 1px solid var(--home-border);
+    border-radius: 9px;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease;
+}
+
+@media (hover: hover) {
+    .st-key-ss_quick_actions
+    [data-testid="stPageLink"] a:hover {
+        background: light-dark(
+            rgba(255, 255, 255, 0.7),
+            rgba(255, 255, 255, 0.1)
+        );
+        border-color: var(--home-accent);
+    }
+}
+
+/* Tablet */
+
+@container (max-width: 900px) {
+    .st-key-ss_quick_actions
+    [data-testid="stHorizontalBlock"] {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@container (max-width: 440px) {
+    .st-key-ss_quick_actions
+    [data-testid="stHorizontalBlock"] {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .ss-home-action-copy {
+        min-height: 0;
+    }
+
+    .ss-academic-ribbon,
+    .ss-academic-ribbon .ss-adaptive-artwork {
+        height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-key-ss_quick_actions
+    [data-testid="stPageLink"] a {
+        transition: none !important;
+    }
+}
+
+/* END SMARTSTUDY FINAL EDITORIAL COMPOSITION */

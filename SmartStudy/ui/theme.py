@@ -1,4 +1,3 @@
-
 """Theme and stylesheet integration for SmartStudy."""
 
 from pathlib import Path
@@ -42,6 +41,8 @@ def load_stylesheet(filename: str) -> None:
         "base.css",
         "components.css",
         "responsive.css",
+        "layout.css",
+        "home.css",
     }
 
     if filename not in allowed_stylesheets:
@@ -65,5 +66,6 @@ def apply_theme() -> None:
         "base.css",
         "components.css",
         "responsive.css",
+        "layout.css",
     ):
         load_stylesheet(filename)

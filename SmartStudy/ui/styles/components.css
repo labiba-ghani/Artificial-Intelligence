@@ -270,3 +270,240 @@
     font-size: 1.05rem;
     padding: 4px 2px;
 }
+/*
+ * Reusable academic dashboard components
+ */
+
+.ss-accent-blue {
+    --ss-card-accent: #A5CCE5;
+}
+
+.ss-accent-blush {
+    --ss-card-accent: #E9BCAF;
+}
+
+.ss-accent-green {
+    --ss-card-accent: #92B6A0;
+}
+
+.ss-accent-neutral {
+    --ss-card-accent: #B8B0A1;
+}
+
+/* Statistics cards */
+
+.ss-stat-card {
+    box-sizing: border-box;
+    min-height: 175px;
+    height: 100%;
+    padding: 20px;
+    border-radius: var(--ss-radius-lg);
+    border: 1px solid rgba(127, 127, 127, 0.22);
+
+    background-color: color-mix(
+        in srgb,
+        var(--ss-card-accent) 15%,
+        transparent
+    );
+
+    transition:
+        transform var(--ss-transition-normal) ease,
+        box-shadow var(--ss-transition-normal) ease;
+}
+
+.ss-stat-icon,
+.ss-action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: 1.3rem;
+
+    background-color: color-mix(
+        in srgb,
+        var(--ss-card-accent) 35%,
+        transparent
+    );
+
+    margin-bottom: 14px;
+}
+
+.ss-stat-label {
+    font-family: var(--ss-font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.ss-stat-value {
+    font-family: var(--ss-font-heading);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+.ss-stat-description {
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+/* Quick-action cards */
+
+.ss-action-content {
+    min-height: 135px;
+    padding: 2px;
+}
+
+.ss-action-title {
+    font-family: var(--ss-font-heading);
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.ss-action-description {
+    font-family: var(--ss-font-body);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+/* Academic illustrations */
+
+.ss-illustration {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+}
+
+.ss-illustration-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Illustrated empty states */
+
+.ss-empty-state {
+    text-align: center;
+    padding: 8px 12px 18px;
+}
+
+.ss-empty-title {
+    font-family: var(--ss-font-heading);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.ss-empty-description {
+    font-family: var(--ss-font-body);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.ss-encouragement {
+    font-family: var(--ss-font-brand);
+    font-size: 1.45rem;
+    text-align: center;
+    padding: 8px;
+}
+
+/* Gentle interaction */
+
+@media (hover: hover) {
+    .ss-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 16px rgba(0, 0, 0, 0.06);
+    }
+}
+
+/* Reduced-motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-stat-card,
+    .ss-stat-card:hover {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+/*
+ * Optimized academic artwork
+ */
+
+.ss-artwork {
+    display: block;
+    width: var(--ss-artwork-width, 160px);
+    max-width: 100%;
+    margin-inline: auto;
+}
+
+.ss-artwork img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Default artwork fallback */
+
+.ss-artwork-light {
+    display: block;
+}
+
+.ss-artwork-dark {
+    display: none;
+}
+/*
+ * Browser-adaptive academic illustrations
+ */
+
+.ss-adaptive-artwork {
+    display: block;
+
+    width: var(--ss-artwork-width, 160px);
+    max-width: 100%;
+
+    aspect-ratio: 1 / 1;
+
+    margin-inline: auto;
+
+    background-image: var(--ss-artwork-light);
+
+    background-image: light-dark(
+        var(--ss-artwork-light),
+        var(--ss-artwork-dark)
+    );
+
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    flex-shrink: 0;
+}
+
+@media (hover: hover) {
+    .ss-adaptive-artwork {
+        transition:
+            transform var(--ss-transition-normal) ease;
+    }
+
+    .ss-adaptive-artwork:hover {
+        transform: translateY(-3px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-adaptive-artwork {
+        transition: none !important;
+        transform: none !important;
+    }
+}

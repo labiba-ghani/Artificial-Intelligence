@@ -1,5 +1,6 @@
+"""SmartStudy illustrated home dashboard."""
 
-"""SmartStudy home dashboard."""
+from html import escape
 
 import streamlit as st
 
@@ -9,14 +10,81 @@ from services import (
     recommendation_service,
 )
 
-from ui.session import get_provider
+from ui.components.artwork import artwork_html
+from ui.components.cards import render_stat_card
+from ui.components.welcome import render_welcome_banner
+from ui.theme import load_stylesheet
+
+
+QUICK_ACTIONS = (
+    {
+        "key": "assistant",
+        "title": "Ask Scribble",
+        "description": "Explore your curiosity with AI.",
+        "category": "mascot",
+        "artwork": "thinking",
+        "page": "ui/pages/assistant.py",
+        "accent": "blue",
+        "label": "Ask a question",
+    },
+    {
+        "key": "documents",
+        "title": "Your bookshelf",
+        "description": "Bring your study notes to life.",
+        "category": "illustrations",
+        "artwork": "books",
+        "page": "ui/pages/documents.py",
+        "accent": "neutral",
+        "label": "Explore documents",
+    },
+    {
+        "key": "quizzes",
+        "title": "Practise a quiz",
+        "description": "Discover how much you know.",
+        "category": "illustrations",
+        "artwork": "stationery",
+        "page": "ui/pages/quizzes.py",
+        "accent": "blush",
+        "label": "Start practising",
+    },
+    {
+        "key": "planner",
+        "title": "Plan your studies",
+        "description": "Make a little time to grow.",
+        "category": "illustrations",
+        "artwork": "planner",
+        "page": "ui/pages/planner.py",
+        "accent": "green",
+        "label": "Create a plan",
+    },
+)
+
+
+def render_section_heading(
+    title: str,
+    note: str = "",
+) -> None:
+    """Render an academic section heading."""
+
+    st.html(
+        f"""
+        <div class="ss-home-section-heading">
+            <h2>{escape(title)}</h2>
+            <p>{escape(note)}</p>
+        </div>
+        """
+    )
 
 
 def render_overview() -> None:
-    """Display the student's overall learning progress."""
+    """Display real learning statistics."""
+
+    render_section_heading(
+        "Your learning journey",
+        "Little achievements add up.",
+    )
 
     try:
-
         activity = (
             analytics_service.get_learning_activity_summary()
         )
@@ -25,34 +93,121 @@ def render_overview() -> None:
             analytics_service.get_quiz_performance_summary()
         )
 
-        col1, col2, col3 = st.columns(3)
+        columns = st.columns(3)
 
-        col1.metric(
-            "Learning Activities",
-            activity["total_interactions"],
-        )
+        with columns[0]:
+            render_stat_card(
+                label="Learning Activities",
+                value=activity["total_interactions"],
+                icon="✎",
+                description="Every discovery matters",
+                accent="blue",
+            )
 
-        col2.metric(
-            "Completed Quizzes",
-            performance["total_quizzes"],
-        )
+        with columns[1]:
+            render_stat_card(
+                label="Completed Quizzes",
+                value=performance["total_quizzes"],
+                icon="✓",
+                description="Knowledge put into practice",
+                accent="blush",
+            )
 
-        col3.metric(
-            "Quiz Accuracy",
-            f"{performance['accuracy']:.2f}%",
-        )
+        with columns[2]:
+            render_stat_card(
+                label="Quiz Accuracy",
+                value=f"{performance['accuracy']:.2f}%",
+                icon="☆",
+                description="Keep growing",
+                accent="green",
+            )
 
     except Exception:
-
         st.warning(
             "Your learning overview is temporarily unavailable."
         )
 
 
-def render_recent_activity() -> None:
-    """Display the most recent learning interactions."""
+def render_quick_actions() -> None:
+    """Display compact illustrated navigation cards."""
 
-    st.subheader("Recent Learning Activity")
+    render_section_heading(
+        "What shall we learn today?",
+        "Choose your next little adventure.",
+    )
+
+    with st.container(key="ss_quick_actions"):
+
+        columns = st.columns(4, gap="small")
+
+        for column, action in zip(columns, QUICK_ACTIONS):
+
+            with column:
+
+                with st.container(
+                    key="ss_home_action_" + action["accent"],
+                    border=False,
+                ):
+
+                    st.html(
+                        '<div class="ss-home-action-art">'
+                        + artwork_html(
+                            action["category"],
+                            action["artwork"],
+                            width=150,
+                        )
+                        + "</div>"
+                    )
+
+                    st.html(
+                        f"""
+                        <div class="ss-home-action-copy">
+                            <h3>
+                                {escape(action["title"])}
+                            </h3>
+                            <p>
+                                {escape(action["description"])}
+                            </p>
+                        </div>
+                        """
+                    )
+
+                    st.page_link(
+                        action["page"],
+                        label=action["label"],
+                        icon=":material/arrow_forward:",
+                    )
+
+
+def render_home_empty_state(
+    title: str,
+    description: str,
+    illustration: str,
+) -> None:
+    """Display an illustrated empty state."""
+
+    st.html(
+        '<div class="ss-home-empty">'
+        + artwork_html(
+            "illustrations",
+            illustration,
+            width=140,
+        )
+        + f"""
+            <h3>{escape(title)}</h3>
+            <p>{escape(description)}</p>
+        </div>
+        """
+    )
+
+
+def render_recent_activity() -> None:
+    """Display the latest learning interactions."""
+
+    render_section_heading(
+        "Recent learning activity",
+        "Pages from your learning journal.",
+    )
 
     try:
 
@@ -64,35 +219,67 @@ def render_recent_activity() -> None:
 
         if not history:
 
-            st.info(
-                "Your learning journey starts here. "
-                "Ask a question or complete your first quiz."
+            render_home_empty_state(
+                "A fresh page awaits",
+                "Ask your first question or complete a quiz.",
+                "journal",
             )
 
             return
 
         labels = {
-            "general_question": "AI Question",
-            "document_question": "Document Question",
-            "quiz": "Quiz",
+            "general_question": ("AI Question", "✧"),
+            "document_question": ("Document Question", "▤"),
+            "quiz": ("Quiz", "✓"),
         }
 
         for record in history:
 
-            with st.container(border=True):
+            label, icon = labels.get(
+                record["interaction_type"],
+                ("Learning Activity", "✎"),
+            )
 
-                interaction = labels.get(
-                    record["interaction_type"],
-                    "Learning Activity",
-                )
+            topic = escape(str(record["topic"]))
 
-                st.caption(interaction)
+            timestamp = escape(
+                str(record["created_at"])
+            )
 
-                st.text(record["topic"])
+            st.html(
+                f"""
+                <article class="ss-home-activity">
 
-                st.caption(
-                    str(record["created_at"])
-                )
+                    <div class="ss-activity-icon"
+                         aria-hidden="true">
+                        {icon}
+                    </div>
+
+                    <div class="ss-activity-copy">
+
+                        <div class="ss-activity-label">
+                            {label}
+                        </div>
+
+                        <div class="ss-activity-topic">
+                            {topic}
+                        </div>
+
+                        <div class="ss-activity-date">
+                            {timestamp}
+                        </div>
+
+                    </div>
+
+                </article>
+                """
+            )
+
+        st.page_link(
+            "ui/pages/history.py",
+            label="View learning journal",
+            icon=":material/arrow_forward:",
+        )
 
     except Exception:
 
@@ -102,9 +289,12 @@ def render_recent_activity() -> None:
 
 
 def render_revision_priorities() -> None:
-    """Display the highest-priority revision topics."""
+    """Display personalized revision priorities."""
 
-    st.subheader("Your Revision Priorities")
+    render_section_heading(
+        "Your revision priorities",
+        "Give these topics a little attention.",
+    )
 
     try:
 
@@ -114,39 +304,78 @@ def render_revision_priorities() -> None:
 
         if not recommendations:
 
-            st.info(
+            render_home_empty_state(
+                "Room to grow",
                 "Complete some quizzes to discover "
-                "your personalized revision priorities."
+                "your personalized revision priorities.",
+                "books",
             )
 
             return
 
         for recommendation in recommendations[:3]:
 
-            with st.container(border=True):
+            priority = str(
+                recommendation["priority"]
+            ).lower()
 
-                st.text(
-                    recommendation["topic"].title()
-                )
+            if priority not in {"high", "medium", "low"}:
+                priority = "unknown"
 
-                st.caption(
-                    "Priority: "
-                    f"{recommendation['priority']}"
-                )
+            accuracy = min(
+                max(
+                    float(recommendation["accuracy"]),
+                    0.0,
+                ),
+                100.0,
+            )
 
-                st.progress(
-                    min(
-                        max(
-                            recommendation["accuracy"] / 100,
-                            0.0,
-                        ),
-                        1.0,
-                    )
-                )
+            topic = escape(
+                str(recommendation["topic"]).title()
+            )
 
-                st.write(
-                    recommendation["recommendation"]
-                )
+            description = escape(
+                str(recommendation["recommendation"])
+            )
+
+            st.html(
+                f"""
+                <article class="ss-revision-card
+                                ss-priority-{priority}">
+
+                    <div class="ss-revision-top">
+
+                        <h3>{topic}</h3>
+
+                        <span class="ss-priority-label">
+                            {priority.title()} priority
+                        </span>
+
+                    </div>
+
+                    <div class="ss-revision-accuracy">
+                        Accuracy: {accuracy:.1f}%
+                    </div>
+
+                    <progress
+                        class="ss-revision-progress"
+                        value="{accuracy}"
+                        max="100"
+                        aria-label="Quiz accuracy">
+                        {accuracy:.1f}%
+                    </progress>
+
+                    <p>{description}</p>
+
+                </article>
+                """
+            )
+
+        st.page_link(
+            "ui/pages/recommendations.py",
+            label="Explore recommendations",
+            icon=":material/arrow_forward:",
+        )
 
     except Exception:
 
@@ -155,29 +384,51 @@ def render_revision_priorities() -> None:
         )
 
 
-def render() -> None:
-    """Render the SmartStudy home dashboard."""
+def render_footer() -> None:
+    """Display a friendly academic closing message."""
 
-    st.title("🎓 Welcome to SmartStudy")
-
-    st.write("Small steps. Big discoveries.")
-
-    st.caption(
-        "Active AI provider: "
-        f"{get_provider(st.session_state).capitalize()}"
+    st.html(
+        '<footer class="ss-home-footer">'
+        + artwork_html(
+            "illustrations",
+            "coffee_books",
+            width=150,
+        )
+        + """
+            <div>
+                <h3>Every little step counts.</h3>
+                <p>
+                    Make time for learning,
+                    and remember to rest too.
+                </p>
+            </div>
+        </footer>
+        """
     )
 
-    render_overview()
 
-    st.divider()
+def render() -> None:
+    """Render the complete SmartStudy Home dashboard."""
 
-    col1, col2 = st.columns(2)
+    load_stylesheet("home.css")
 
-    with col1:
-        render_recent_activity()
+    with st.container(key="ss_home_dashboard"):
 
-    with col2:
-        render_revision_priorities()
+        render_welcome_banner()
+
+        render_overview()
+
+        render_quick_actions()
+
+        left, right = st.columns(2)
+
+        with left:
+            render_recent_activity()
+
+        with right:
+            render_revision_priorities()
+
+        render_footer()
 
 
 if __name__ == "__main__":

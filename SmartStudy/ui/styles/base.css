@@ -83,3 +83,35 @@
         transition: none !important;
     }
 }
+/*
+ * Browser-adaptive SmartStudy colour tokens
+ */
+
+.stApp {
+    --ss-background: light-dark(#FAF7EB, #19252E);
+    --ss-surface: light-dark(#FFFDF5, #263944);
+
+    --ss-text: light-dark(#302D2A, #F5EFDF);
+    --ss-muted: light-dark(#52616B, #B6C5CC);
+
+    --ss-primary: light-dark(#214D3B, #A5CCE5);
+    --ss-primary-text: light-dark(#FAF7EB, #19252E);
+
+    --ss-blue-surface: light-dark(#DCECF3, #2B414F);
+    --ss-blush-surface: light-dark(#F3DDD4, #40343B);
+    --ss-green-surface: light-dark(#E0E9DA, #2D403E);
+    --ss-neutral-surface: light-dark(#F1E9D9, #343C40);
+
+    --ss-border: light-dark(#D6D5C9, #465D69);
+
+    --ss-blue: light-dark(#52768B, #A5CCE5);
+    --ss-blush: light-dark(#98665B, #D6A39A);
+    --ss-green: light-dark(#214D3B, #92B6A0);
+
+    --ss-priority-high: light-dark(#A43838, #F0A09A);
+    --ss-priority-medium: light-dark(#86540E, #E8C580);
+    --ss-priority-low: light-dark(#214D3B, #92B6A0);
+
+    --ss-light-artwork-display: light-dark(block, none);
+    --ss-dark-artwork-display: light-dark(none, block);
+}
