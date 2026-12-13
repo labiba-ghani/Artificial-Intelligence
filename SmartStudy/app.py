@@ -1,6 +1,6 @@
 import hashlib
 import streamlit as st
-from agent.smartstudy_agent import run_agent
+from agent.smartstudy_agent import run_agent_with_status
 from services.pdf_service import extract_pdf_text
 from services.text_service import create_text_chunks
 from services.rag_service import DocumentRetriever
@@ -55,43 +55,85 @@ question = st.text_area(
     placeholder="Example: Which topic should I revise first?",
 )
 if st.button("Ask SmartStudy", type="primary"):
+
     if not question.strip():
+
         st.warning("Please enter a question first.")
+
     else:
+
+        # Clear the previous response before a new request.
+        st.session_state.pop("general_answer", None)
+        st.session_state.pop("general_response", None)
+
         with st.spinner("SmartStudy is thinking..."):
+
             try:
-                answer = run_agent(
-                    question=question,
+
+                response = run_agent_with_status(
+                    question=question.strip(),
                     provider=provider,
                 )
-                st.session_state["general_answer"] = answer
+
+                st.session_state["general_response"] = response
+
             except Exception as error:
+
                 st.error(
                     "Something went wrong while processing "
                     "your question."
                 )
+
                 st.caption(
                     f"Technical details: {type(error).__name__}"
                 )
+
             else:
-                # Save the completed learning interaction.
-                # Memory failures must not discard the AI answer.
-                try:
-                    record_learning_activity(
-                        interaction_type="general_question",
-                        topic=question,
-                        content=answer,
-                    )
-                except Exception:
-                    st.warning(
-                        "Your answer was generated, but "
-                        "could not be saved to learning history."
-                    )
-if "general_answer" in st.session_state:
+
+                # Save only responses containing usable learning content.
+                if response.can_save_history:
+
+                    try:
+
+                        record_learning_activity(
+                            interaction_type="general_question",
+                            topic=question.strip(),
+                            content=response.answer,
+                        )
+
+                    except Exception:
+
+                        st.warning(
+                            "Your answer was generated, but "
+                            "could not be saved to learning history."
+                        )
+
+
+if "general_response" in st.session_state:
+
+    response = st.session_state["general_response"]
+
     st.subheader("SmartStudy's Answer")
-    st.markdown(
-        st.session_state["general_answer"]
+
+    st.caption(
+        f"AI Provider: {response.provider.capitalize()}"
     )
+
+    if response.status == "failed":
+
+        st.error(response.answer)
+
+    else:
+
+        if response.status == "partial":
+
+            st.warning(
+                "The workflow was partially completed. "
+                "Available learning results are shown below."
+            )
+
+        st.markdown(response.answer)
+
 # --------------------------------------------------
 # PDF Upload Section
 # --------------------------------------------------

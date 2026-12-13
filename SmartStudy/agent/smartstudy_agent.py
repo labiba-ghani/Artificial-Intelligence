@@ -13,8 +13,10 @@ from ollama import Client as OllamaClient
 
 from agent.logging_config import configure_agent_logging
 from agent.execution_guard import ExecutionGuard
+from agent.agent_response import AgentResponse
 from agent.response_formatter import (
     build_verified_fallback,
+    format_verified_results,
     build_grounded_response,
     describe_workflow_limitations
 )
@@ -251,19 +253,14 @@ def run_ollama_agent(messages, guard=None):
 # Main Agent Entry Point
 # ---------------------------------------------------------
 
-def run_agent(question: str, provider: str = "groq") -> str:
-    """
-    Run the SmartStudy agent using the selected AI provider
-    and centralized learning tools.
+def run_agent_with_status(
+    question: str,
+    provider: str = "groq"
+) -> AgentResponse:
+    """Execute the agent and return structured response metadata."""
 
-    Handle provider failures and invalid responses
-    without terminating the application.
-    """
-
-    # Initialize centralized agent logging.
     configure_agent_logging()
 
-    # Validate the selected provider.
     if provider not in ("groq", "ollama"):
         raise ValueError("Choose 'groq' or 'ollama'.")
 
@@ -282,16 +279,55 @@ def run_agent(question: str, provider: str = "groq") -> str:
         else:
             response = run_ollama_agent(messages, guard)
 
-        # Ensure the provider returned a meaningful response.
+        verified_results = format_verified_results(
+            guard.cached_results
+        )
+
+        limitations = describe_workflow_limitations(
+            guard.cached_results,
+            guard.failed_attempts
+        )
+
+        valid_provider_response = (
+            isinstance(response, str)
+            and bool(response.strip())
+        )
+
         grounded_response = build_grounded_response(
             guard.cached_results,
             response,
             guard.failed_attempts
         )
 
-        return ensure_valid_response(
+        answer = ensure_valid_response(
             grounded_response,
             provider
+        )
+
+        if verified_results:
+
+            status = (
+                "partial"
+                if limitations or not valid_provider_response
+                else "success"
+            )
+
+        elif guard.cached_results or guard.failed_attempts:
+
+            status = "failed"
+
+        else:
+
+            status = (
+                "success"
+                if valid_provider_response
+                else "failed"
+            )
+
+        return AgentResponse(
+            answer=answer,
+            provider=provider,
+            status=status
         )
 
     except Exception as exception:
@@ -299,6 +335,10 @@ def run_agent(question: str, provider: str = "groq") -> str:
         provider_message = handle_provider_exception(
             provider,
             exception
+        )
+
+        verified_results = format_verified_results(
+            guard.cached_results
         )
 
         fallback = build_verified_fallback(
@@ -314,4 +354,17 @@ def run_agent(question: str, provider: str = "groq") -> str:
         if limitations:
             fallback += "\n\n" + limitations
 
-        return fallback
+        return AgentResponse(
+            answer=fallback,
+            provider=provider,
+            status="partial" if verified_results else "failed"
+        )
+
+
+def run_agent(question: str, provider: str = "groq") -> str:
+    """Backward-compatible text response entry point."""
+
+    return run_agent_with_status(
+        question=question,
+        provider=provider
+    ).answer
