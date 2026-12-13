@@ -76,6 +76,8 @@ class TestStreamlitIntegration(unittest.TestCase):
 
         self.assert_no_exceptions()
 
+        self.navigate_to("assistant")
+
     def start_patch(self, target, **kwargs):
 
         patcher = patch(target, **kwargs)
@@ -101,6 +103,28 @@ class TestStreamlitIntegration(unittest.TestCase):
             for button in self.app.button
             if button.label == label
         )
+
+    def navigate_to(self, page):
+        """Navigate to a registered SmartStudy page."""
+
+        page_path = f"ui/pages/{page}.py"
+
+        self.app.switch_page(page_path).run()
+
+        self.assert_no_exceptions()
+
+
+    def change_provider(self, provider):
+
+        self.navigate_to("settings")
+
+        self.find_provider_selector().select(provider)
+
+        self.app.run()
+
+        self.assert_no_exceptions()
+
+        self.navigate_to("assistant")
 
     def find_question_input(self):
 
@@ -208,7 +232,7 @@ class TestStreamlitIntegration(unittest.TestCase):
             status="success",
         )
 
-        self.find_provider_selector().select("ollama")
+        self.change_provider("ollama")
 
         self.submit_question("Explain BFS.")
 
@@ -288,7 +312,7 @@ class TestStreamlitIntegration(unittest.TestCase):
 
         self.submit_question()
 
-        self.find_provider_selector().select("ollama")
+        self.change_provider("ollama")
 
         self.app.run()
 

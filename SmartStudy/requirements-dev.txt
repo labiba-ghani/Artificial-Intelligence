@@ -3,3 +3,4 @@
 -r requirements.txt
 
 coverage==7.17.5
+pytest==9.2.0
