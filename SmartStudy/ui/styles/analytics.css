@@ -1,0 +1,188 @@
+/* Progress journal: native metrics and charts, scoped to analytics. */
+.ss-journal-hero {display:flex; align-items:center; justify-content:space-between; gap:24px; padding:24px; border-radius:24px; background:var(--ss-blue-surface); color:var(--ss-text); border:1px solid var(--ss-border);}
+.ss-journal-hero h1 {font-family:var(--ss-font-heading); font-size:clamp(1.65rem,3vw,2.4rem); margin:4px 0; padding:0; color:var(--ss-text);}
+.ss-journal-hero p {margin:8px 0 0; color:var(--ss-muted);}
+.ss-journal-eyebrow {font-size:.75rem; letter-spacing:.12em; font-weight:700; color:var(--ss-muted);}
+.ss-journal-note,.ss-journal-empty span {font-family:var(--ss-font-brand); font-size:1.5rem; color:var(--ss-primary);}
+.ss-journal-hero .ss-adaptive-artwork {flex-shrink:0; height:125px;}
+.st-key-ss_analytics_page [data-testid="stMetric"] {background:var(--ss-blue-surface); border:1px solid var(--ss-border); border-radius:16px; padding:12px; min-width:0;}
+.st-key-ss_analytics_performance [data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"] {background:var(--ss-green-surface);}
+.st-key-ss_analytics_performance [data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"] {background:var(--ss-blush-surface);}
+.st-key-ss_analytics_page [data-testid="stMetricValue"] {font-family:var(--ss-font-heading); font-size:clamp(1.2rem,2.5vw,1.8rem);}
+.ss-journal-encouragement {background:var(--ss-green-surface); color:var(--ss-text); padding:16px; border-radius:16px; margin:8px 0;}
+.ss-journal-encouragement p {margin:4px 0 0;}
+.ss-journal-empty {display:flex; align-items:center; gap:16px; padding:12px;}
+.ss-journal-empty .ss-adaptive-artwork {height:72px; flex-shrink:0;}
+@media(max-width:640px) {.ss-journal-hero {padding:16px; gap:12px;} .ss-journal-hero .ss-adaptive-artwork {max-width:85px; height:90px;} .st-key-ss_analytics_page [data-testid="stHorizontalBlock"] {flex-wrap:wrap;} .st-key-ss_analytics_page [data-testid="stColumn"] {flex:1 1 45% !important; min-width:0 !important;}}
+@media(max-width:380px) {.ss-journal-hero {flex-direction:column; align-items:flex-start;}}
+
+/* Extended Progress Journal */
+
+.st-key-ss_analytics_page
+[data-testid="stSegmentedControl"] {
+    margin-top: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.st-key-ss_analytics_comparison,
+.st-key-ss_analytics_sessions,
+.st-key-ss_analytics_lengths {
+    border-radius: 18px;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetricValue"] {
+    font-variant-numeric: tabular-nums;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stProgress"] {
+    margin-bottom: 0.2rem;
+}
+
+.st-key-ss_analytics_lengths
+[data-testid="stMetricValue"] {
+    font-size: 1.45rem;
+}
+
+@media (max-width: 640px) {
+    .st-key-ss_analytics_page
+    [data-testid="stMetricValue"] {
+        font-size: 1.35rem;
+    }
+}
+
+/* Learning Chapters and Practice Diary */
+
+.st-key-ss_analytics_topics,
+.st-key-ss_analytics_diary {
+    border-radius: 18px;
+}
+
+.st-key-ss_topic_strength {
+    background: var(--ss-green-surface);
+    border-radius: 16px;
+}
+
+.st-key-ss_topic_revision {
+    background: var(--ss-blush-surface);
+    border-radius: 16px;
+}
+
+.st-key-ss_analytics_topics
+[data-testid="stMetricValue"],
+.st-key-ss_analytics_diary
+[data-testid="stMetricValue"] {
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-key-ss_analytics_topics
+[data-testid="stProgress"],
+.st-key-ss_analytics_diary
+[data-testid="stProgress"] {
+    margin-top: 0.15rem;
+    margin-bottom: 0.15rem;
+}
+
+.st-key-ss_analytics_diary
+[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
+.st-key-ss_analytics_topics
+[data-testid="stText"],
+.st-key-ss_analytics_diary
+[data-testid="stText"] {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+@media (max-width: 640px) {
+    .st-key-ss_analytics_topics
+    [data-testid="stMetricValue"],
+    .st-key-ss_analytics_diary
+    [data-testid="stMetricValue"] {
+        font-size: 1.25rem;
+    }
+}
+
+/* Final Progress Journal refinements */
+
+.st-key-ss_analytics_page
+[data-testid="stCaptionContainer"],
+.st-key-ss_analytics_page
+[data-testid="stCaptionContainer"] p {
+    color: var(--ss-muted);
+    opacity: 1;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetric"] {
+    min-height: 100px;
+    box-sizing: border-box;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetricLabel"] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetricValue"] {
+    font-size: clamp(1.15rem, 2vw, 1.65rem);
+}
+
+.st-key-ss_topic_strength,
+.st-key-ss_topic_revision {
+    min-height: 245px;
+    box-sizing: border-box;
+}
+
+.st-key-ss_analytics_diary
+[data-testid="stAlert"] {
+    padding: 4px;
+}
+
+.st-key-ss_analytics_topics
+[data-testid="stText"] {
+    line-height: 1.5;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: var(--ss-border);
+}
+
+@media (max-width: 640px) {
+
+    .st-key-ss_topic_strength,
+    .st-key-ss_topic_revision {
+        min-height: 0;
+    }
+
+    .st-key-ss_analytics_topics
+    [data-testid="stColumn"]:has(
+        .st-key-ss_topic_strength
+    ),
+    .st-key-ss_analytics_topics
+    [data-testid="stColumn"]:has(
+        .st-key-ss_topic_revision
+    ) {
+        flex: 1 1 100% !important;
+    }
+
+    .st-key-ss_analytics_page
+    [data-testid="stMetric"] {
+        min-height: 90px;
+        padding: 10px;
+    }
+
+    .st-key-ss_analytics_page
+    [data-testid="stMetricValue"] {
+        font-size: 1.25rem;
+    }
+}
+

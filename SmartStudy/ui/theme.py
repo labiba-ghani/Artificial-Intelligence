@@ -1,4 +1,4 @@
-﻿"""Theme and stylesheet integration for SmartStudy."""
+"""Theme and stylesheet integration for SmartStudy."""
 
 from pathlib import Path
 
@@ -46,6 +46,7 @@ def load_stylesheet(filename: str) -> None:
     "assistant.css",
     "documents.css",
         "quizzes.css",
+        "analytics.css",
     }
 
     if filename not in allowed_stylesheets:
