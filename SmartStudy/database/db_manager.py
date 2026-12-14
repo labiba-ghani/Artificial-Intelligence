@@ -3,28 +3,31 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from database.migrations import migrate_database
+
 
 # Store the database inside the SmartStudy/database folder.
 DATABASE_PATH = Path(__file__).resolve().parent / "smartstudy.db"
 
 
-def initialize_database():
-    """
-    Create the learning history table if it does not exist.
-    """
+def get_database_connection():
+    """Open a SQLite connection with foreign key enforcement."""
 
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
-        with connection:
-            connection.execute("""
-                CREATE TABLE IF NOT EXISTS learning_history (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    interaction_type TEXT NOT NULL,
-                    topic TEXT NOT NULL,
-                    content TEXT NOT NULL,
-                    score INTEGER,
-                    created_at TEXT DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
+    connection = sqlite3.connect(DATABASE_PATH)
+
+    try:
+        connection.execute("PRAGMA foreign_keys = ON")
+    except Exception:
+        connection.close()
+        raise
+
+    return connection
+
+
+def initialize_database():
+    """Create or upgrade the SmartStudy database."""
+
+    migrate_database(DATABASE_PATH)
 
 
 def save_learning_interaction(
@@ -41,7 +44,7 @@ def save_learning_interaction(
 
     initialize_database()
 
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+    with closing(get_database_connection()) as connection:
         with connection:
             cursor = connection.execute(
                 """
@@ -70,7 +73,7 @@ def get_learning_history(limit=10):
 
     initialize_database()
 
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+    with closing(get_database_connection()) as connection:
         connection.row_factory = sqlite3.Row
 
         cursor = connection.execute(
@@ -104,7 +107,7 @@ def get_all_quiz_records():
 
     initialize_database()
 
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+    with closing(get_database_connection()) as connection:
         connection.row_factory = sqlite3.Row
 
         cursor = connection.execute(
@@ -139,7 +142,7 @@ def get_learning_activity_counts():
 
     initialize_database()
 
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+    with closing(get_database_connection()) as connection:
         cursor = connection.execute(
             """
             SELECT interaction_type, COUNT(*) AS total
@@ -170,7 +173,7 @@ def get_quiz_topic_performance():
     """
     initialize_database()
 
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+    with closing(get_database_connection()) as connection:
         connection.row_factory = sqlite3.Row
 
         cursor = connection.execute(
