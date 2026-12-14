@@ -215,8 +215,10 @@ def test_completed_quiz_survives_navigation(
             app.session_state["quiz_selected_answer"] == 0
         )
 
-    assert len(app.radio) == 1
-    assert app.radio[0].disabled
+    answer_widget = app.radio(key="quiz_answer_widget")
+
+    assert answer_widget.disabled
+    assert answer_widget.value == 0
 
     submit_button = next(
         button

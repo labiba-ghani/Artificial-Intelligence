@@ -8,6 +8,29 @@ from services import (
     memory_service,
 )
 
+from ui.components.quiz import (
+    render_quiz_header,
+    render_quiz_empty_state,
+    render_quiz_setup,
+    render_quiz_thinking,
+    render_question_heading,
+    render_result_artwork,
+    render_quiz_idle,
+)
+
+from ui.theme import load_stylesheet
+
+from ui.quiz_session import (
+    SESSION_LENGTHS,
+    start_session,
+    get_session,
+    has_session,
+    register_question,
+    record_answer,
+    get_session_summary,
+    is_session_complete,
+)
+
 from ui.session import (
     clear_quiz_state,
     get_provider,
@@ -25,6 +48,20 @@ def reset_quiz() -> None:
     st.session_state.pop("quiz_answer_widget", None)
 
 
+def reset_current_question() -> None:
+    """Clear the current question without ending practice."""
+
+    for key in (
+        "current_quiz",
+        "quiz_result",
+        "quiz_selected_answer",
+        "active_quiz_topic",
+        "quiz_difficulty",
+        "quiz_history_save_failed",
+        "quiz_answer_widget",
+    ):
+        st.session_state.pop(key, None)
+
 def remember_selected_answer() -> None:
     """Preserve an answer selection across page navigation."""
 
@@ -35,7 +72,7 @@ def remember_selected_answer() -> None:
         )
 
 
-def generate_quiz(topic: str) -> None:
+def generate_quiz(topic: str, continuous: bool = False) -> None:
     """Generate a new adaptive quiz from the active document."""
 
     topic = topic.strip()
@@ -79,7 +116,20 @@ def generate_quiz(topic: str) -> None:
 
         else:
 
-            reset_quiz()
+            if continuous:
+                if not register_question(
+                    st.session_state,
+                    quiz["question"],
+                ):
+                    st.warning(
+                        "A repeated question was generated. "
+                        "Please try again."
+                    )
+                    return
+
+                reset_current_question()
+            else:
+                reset_quiz()
 
             st.session_state["current_quiz"] = quiz
 
@@ -112,6 +162,11 @@ def submit_answer(selected_answer) -> None:
 
         st.error("Unable to evaluate the quiz answer.")
         return
+
+    if has_session(st.session_state):
+        if not record_answer(st.session_state, result):
+            st.warning("This answer has already been recorded.")
+            return
 
     # Store the result before attempting database persistence.
     st.session_state["quiz_result"] = result
@@ -147,6 +202,8 @@ def render_quiz_result() -> None:
         return
 
     quiz = st.session_state["current_quiz"]
+
+    render_result_artwork(result["is_correct"])
 
     if result["is_correct"]:
 
@@ -198,7 +255,7 @@ def render_active_quiz() -> None:
 
     locked = is_quiz_answer_locked(st.session_state)
 
-    with st.container(border=True):
+    with st.container(key="ss_quiz_question"):
 
         if difficulty:
 
@@ -206,6 +263,15 @@ def render_active_quiz() -> None:
                 "Adaptive Quiz Difficulty: "
                 f"{difficulty.capitalize()}"
             )
+
+        render_question_heading(
+            topic=st.session_state.get(
+                "active_quiz_topic",
+                "Practice",
+            ),
+            difficulty=difficulty,
+            locked=locked,
+        )
 
         st.subheader("Quiz Question")
 
@@ -241,50 +307,207 @@ def render_active_quiz() -> None:
 
         render_quiz_result()
 
+    if locked and not has_session(st.session_state):
+        st.button(
+            "Generate Another Question",
+            key="quiz_generate_another",
+            type="primary",
+            on_click=generate_quiz,
+            args=(st.session_state["active_quiz_topic"],),
+        )
+
+    if not has_session(st.session_state):
+        st.button(
+            "Reset Quiz",
+            on_click=reset_quiz,
+        )
+
+
+def render_session_progress() -> None:
+    """Display the current practice session progress."""
+
+    summary = get_session_summary(st.session_state)
+
+    with st.container(key="ss_quiz_progress"):
+        st.subheader("Your practice session")
+
+        st.caption(
+            f"{summary['answered']} of "
+            f"{summary['total_questions']} questions answered"
+        )
+
+        st.progress(summary["progress"])
+
+        columns = st.columns(3)
+
+        columns[0].metric("Correct", summary["correct"])
+        columns[1].metric("Incorrect", summary["incorrect"])
+        columns[2].metric("Remaining", summary["remaining"])
+
+
+def render_session_results() -> None:
+    """Display the final session results."""
+
+    summary = get_session_summary(st.session_state)
+
+    with st.container(key="ss_quiz_summary"):
+
+        render_result_artwork(summary["accuracy"] >= 80)
+
+        st.subheader("Practice session completed")
+
+        left, right = st.columns(2)
+
+        left.metric(
+            "Final Score",
+            f"{summary['correct']} / "
+            f"{summary['total_questions']}",
+        )
+
+        right.metric(
+            "Accuracy",
+            f"{summary['accuracy']:.1f}%",
+        )
+
+        if summary["incorrect"]:
+            st.info(
+                "Revisit the concepts you found difficult "
+                "and keep practising."
+            )
+        else:
+            st.success(
+                "Wonderful work! You answered every "
+                "question correctly."
+            )
+
+        st.button(
+            "Start Another Session",
+            type="primary",
+            on_click=reset_quiz,
+            width="stretch",
+        )
+
+
+def render_continuous_session() -> None:
+    """Coordinate an active multiple-question session."""
+
+    session = get_session(st.session_state)
+
+    render_session_progress()
+
+    if has_active_quiz(st.session_state):
+        render_active_quiz()
+
+    if is_session_complete(st.session_state):
+        render_session_results()
+        return
+
+    ready = (
+        not has_active_quiz(st.session_state)
+        or is_quiz_answer_locked(st.session_state)
+    )
+
+    if ready:
+        st.button(
+            "Next Question"
+            if has_active_quiz(st.session_state)
+            else "Generate Question",
+            key="quiz_next_question",
+            type="primary",
+            width="stretch",
+            on_click=generate_quiz,
+            args=(session["topic"], True),
+        )
+
     st.button(
-        "Reset Quiz",
+        "End Practice Session",
         on_click=reset_quiz,
     )
 
 
 def render() -> None:
-    """Render the adaptive quiz center."""
+    """Render the Practice Notebook."""
 
-    st.header("📝 Quiz Center")
+    load_stylesheet("quizzes.css")
 
-    st.write(
-        "Practise topics from your lecture notes "
-        "with personalized multiple-choice questions."
-    )
+    render_quiz_header()
 
     if not has_searchable_document(st.session_state):
-
-        st.info(
-            "Upload a readable PDF in Study Documents "
-            "before generating a quiz."
-        )
-
+        render_quiz_empty_state()
         return
 
-    st.caption(
-        "Active document: "
-        + st.session_state.get(
+    if has_session(st.session_state):
+        render_continuous_session()
+        return
+
+    st.subheader("Prepare your practice session")
+
+    mode = st.radio(
+        "Practice mode",
+        options=("Quick Practice", "Practice Session"),
+        horizontal=True,
+        key="quiz_practice_mode",
+    )
+
+    total_questions = 5
+
+    if mode == "Practice Session":
+
+        total_questions = st.selectbox(
+            "Number of questions",
+            options=SESSION_LENGTHS,
+            key="quiz_session_length",
+        )
+
+        st.caption(
+            "Questions are generated progressively. "
+            "Your difficulty adapts as you practise."
+        )
+
+    topic, submitted = render_quiz_setup(
+        filename=st.session_state.get(
             "pdf_filename",
             "Lecture notes",
-        )
+        ),
+        provider=get_provider(st.session_state),
     )
 
-    topic = st.text_input(
-        "Enter a topic from your lecture notes:",
-        placeholder="Example: primary key",
-        key="quiz_topic",
-    )
+    if submitted:
 
-    if st.button("Generate Quiz"):
+        if not topic.strip():
+            st.warning("Please enter a quiz topic.")
 
-        generate_quiz(topic)
+        else:
+            loading = st.empty()
 
-    render_active_quiz()
+            with loading.container():
+                render_quiz_thinking()
+
+            try:
+                if mode == "Practice Session":
+                    reset_quiz()
+
+                    start_session(
+                        st.session_state,
+                        topic,
+                        total_questions,
+                    )
+
+                    generate_quiz(topic, continuous=True)
+
+                    st.rerun()
+
+                else:
+                    generate_quiz(topic)
+
+            finally:
+                loading.empty()
+
+    if has_active_quiz(st.session_state):
+        render_active_quiz()
+    else:
+        render_quiz_idle()
+
 
 if __name__ == "__main__":
     render()

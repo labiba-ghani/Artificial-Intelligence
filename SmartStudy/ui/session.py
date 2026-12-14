@@ -12,6 +12,7 @@ DEFAULT_PROVIDER = "groq"
 DEFAULT_APPEARANCE = "system"
 
 QUIZ_STATE_KEYS = (
+    "quiz_practice_session",
     "current_quiz",
     "quiz_result",
     "quiz_selected_answer",
