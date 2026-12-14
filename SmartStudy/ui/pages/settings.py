@@ -1,4 +1,3 @@
-
 """SmartStudy application settings and preferences."""
 
 import streamlit as st
@@ -10,9 +9,20 @@ from ui.session import (
     initialize_session,
 )
 
+from ui.theme import load_stylesheet
+
+from ui.components.settings import (
+    render_settings_header,
+    render_provider_cards,
+    render_theme_previews,
+    render_privacy_information,
+    render_application_information,
+    render_settings_note,
+)
+
 
 def update_provider() -> None:
-    """Persist the selected AI provider in shared state."""
+    """Persist the selected provider in shared session state."""
 
     set_provider(
         st.session_state,
@@ -23,122 +33,105 @@ def update_provider() -> None:
 def render_provider_settings() -> None:
     """Display AI provider preferences."""
 
-    st.subheader("AI Provider")
+    with st.container(
+        border=True,
+        key="ss_settings_provider",
+    ):
+        st.subheader("Your AI study companion")
 
-    st.write(
-        "Choose which AI provider SmartStudy "
-        "uses for learning assistance."
-    )
-
-    if "settings_provider_widget" not in st.session_state:
-
-        st.session_state["settings_provider_widget"] = (
-            get_provider(st.session_state)
+        st.write(
+            "Choose the AI provider SmartStudy uses "
+            "for new learning requests."
         )
 
-    st.selectbox(
-        "Choose your AI provider:",
-        options=SUPPORTED_PROVIDERS,
-        format_func=lambda name: name.capitalize(),
-        key="settings_provider_widget",
-        on_change=update_provider,
-    )
+        provider = get_provider(st.session_state)
 
-    provider = get_provider(st.session_state)
+        if (
+            st.session_state.get("settings_provider_widget")
+            != provider
+        ):
+            st.session_state["settings_provider_widget"] = (
+                provider
+            )
 
-    if provider == "groq":
-
-        st.info(
-            "Groq uses cloud-based AI inference "
-            "and requires an internet connection "
-            "and valid API configuration."
+        st.selectbox(
+            "Choose your AI provider:",
+            options=SUPPORTED_PROVIDERS,
+            format_func=lambda name: name.capitalize(),
+            key="settings_provider_widget",
+            on_change=update_provider,
         )
 
-    else:
+        provider = get_provider(st.session_state)
 
-        st.info(
-            "Ollama uses locally available AI models. "
-            "Ensure that the Ollama service is running."
+        render_provider_cards(provider)
+
+        st.success(
+            f"Selected AI provider: {provider.capitalize()}"
+        )
+
+        st.caption(
+            "Selection does not verify provider connectivity. "
+            "Changes apply to future AI requests without "
+            "removing previous answers or learning progress."
         )
 
 
 def render_appearance_settings() -> None:
-    """Explain the current appearance configuration."""
+    """Explain native Streamlit appearance controls."""
 
-    st.subheader("Appearance")
+    with st.container(
+        border=True,
+        key="ss_settings_appearance",
+    ):
+        st.subheader("Appearance")
 
-    st.write(
-        "SmartStudy will support two custom academic themes."
-    )
+        st.write(
+            "Choose between two academic themes "
+            "or follow your device appearance."
+        )
 
-    col1, col2 = st.columns(2)
+        render_theme_previews()
 
-    with col1:
+        st.markdown(
+            """
+**How to change your theme**
 
-        with st.container(border=True):
+1. Open the three-dot menu in the top-right corner.
+2. Select **System**, **Light**, or **Dark**
+   directly from the appearance options.
+            """
+        )
 
-            st.markdown("**☀️ Cozy Morning**")
-
-            st.caption(
-                "Warm cream, powder blue "
-                "and soft academic colors."
-            )
-
-    with col2:
-
-        with st.container(border=True):
-
-            st.markdown("**🌙 Midnight Library**")
-
-            st.caption(
-                "Midnight blue, moonlight cream "
-                "and muted academic colors."
-            )
-
-    st.info(
-        "Custom theme switching will be available "
-        "after the theme implementation is completed."
-    )
-
-
-def render_application_information() -> None:
-    """Display non-sensitive application information."""
-
-    st.subheader("About SmartStudy")
-
-    st.write(
-        "SmartStudy — Agentic AI-Based "
-        "Personalized Learning Assistant"
-    )
-
-    st.write(
-        "An intelligent learning workspace combining "
-        "AI assistance, document retrieval, adaptive quizzes, "
-        "learning analytics and personalized study planning."
-    )
-
-    st.caption(
-        "Built with Python, Streamlit, SQLite, "
-        "Groq and Ollama."
-    )
+        st.caption(
+            "Theme previews are illustrative. "
+            "The native Streamlit menu controls the "
+            "actual application appearance."
+        )
 
 
 def render() -> None:
-    """Render application settings."""
+    """Render the redesigned Settings workspace."""
 
     initialize_session(st.session_state)
 
-    st.header("⚙️ Settings")
+    load_stylesheet("settings.css")
 
-    render_provider_settings()
+    with st.container(key="ss_settings_page"):
 
-    st.divider()
+        render_settings_header()
 
-    render_appearance_settings()
+        render_provider_settings()
 
-    st.divider()
+        render_appearance_settings()
 
-    render_application_information()
+        with st.container(border=True):
+            render_privacy_information()
+
+        with st.container(border=True):
+            render_application_information()
+
+        render_settings_note()
 
 
 if __name__ == "__main__":
