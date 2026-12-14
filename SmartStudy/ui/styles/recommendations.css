@@ -1,0 +1,335 @@
+﻿/*
+ * SmartStudy - Learning Compass
+ * Cozy Academic x Playful Minimalism
+ */
+
+.st-key-ss_compass_page {
+    color: var(--ss-text);
+}
+
+.ss-compass-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px;
+    border: 1px solid var(--ss-border);
+    border-radius: var(--ss-radius-xl);
+    background: var(--ss-blue-surface);
+}
+
+.ss-compass-hero-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.ss-compass-eyebrow {
+    font-family: var(--ss-font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--ss-blue);
+    margin-bottom: 8px;
+}
+
+.ss-compass-hero h1 {
+    font-family: var(--ss-font-heading);
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    color: var(--ss-text);
+    line-height: 1.25;
+    margin: 0 0 10px;
+    padding: 0;
+}
+
+.ss-compass-hero p {
+    color: var(--ss-muted);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    margin-bottom: 8px;
+}
+
+.ss-compass-handwritten {
+    font-family: var(--ss-font-brand);
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: var(--ss-blue);
+}
+
+.ss-compass-artwork {
+    flex: 0 0 155px;
+}
+
+.ss-compass-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 6px 0;
+}
+
+.ss-compass-high {
+    --compass-accent: var(--ss-priority-high);
+    --compass-surface: var(--ss-blush-surface);
+}
+
+.ss-compass-medium {
+    --compass-accent: var(--ss-priority-medium);
+    --compass-surface: var(--ss-blue-surface);
+}
+
+.ss-compass-low {
+    --compass-accent: var(--ss-priority-low);
+    --compass-surface: var(--ss-green-surface);
+}
+
+.ss-compass-limited {
+    --compass-accent: var(--ss-muted);
+    --compass-surface: var(--ss-neutral-surface);
+}
+
+.ss-compass-summary-card {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 142px;
+    padding: 16px;
+    border: 1px solid var(--ss-border);
+    border-radius: var(--ss-radius-lg);
+    background: var(--compass-surface);
+}
+
+.ss-compass-summary-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ss-text);
+    overflow-wrap: anywhere;
+}
+
+.ss-compass-summary-value {
+    font-family: var(--ss-font-heading);
+    font-size: 2.15rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--compass-accent);
+    margin: 6px 0;
+}
+
+.ss-compass-summary-description {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--ss-muted);
+}
+
+.ss-compass-card {
+    padding: 8px 4px;
+    color: var(--ss-text);
+}
+
+.ss-compass-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.ss-compass-card-heading h3 {
+    font-family: var(--ss-font-heading);
+    font-size: 1.3rem;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+    color: var(--ss-text);
+}
+
+.ss-compass-priority {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--compass-accent);
+    background: var(--compass-surface);
+    padding: 6px 12px;
+    border-radius: 30px;
+}
+
+.ss-compass-accuracy {
+    font-family: var(--ss-font-heading);
+    font-size: 1.85rem;
+    font-weight: 600;
+    color: var(--ss-text);
+}
+
+.ss-compass-accuracy span {
+    display: inline-block;
+    margin-left: 8px;
+    font-family: var(--ss-font-body);
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--ss-muted);
+}
+
+.ss-compass-progress {
+    height: 9px;
+    overflow: hidden;
+    background: var(--ss-border);
+    border-radius: 30px;
+    margin: 10px 0;
+}
+
+.ss-compass-progress > div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--compass-accent);
+}
+
+.ss-compass-evidence {
+    font-size: 0.8rem;
+    color: var(--ss-muted);
+    line-height: 1.5;
+}
+
+.ss-compass-answer-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.ss-compass-answer-stats span {
+    padding: 5px 10px;
+    background: var(--ss-neutral-surface);
+    border-radius: var(--ss-radius-sm);
+    font-size: 0.8rem;
+    color: var(--ss-text);
+}
+
+.ss-compass-reason {
+    background: var(--compass-surface);
+    padding: 14px 16px;
+    border-radius: var(--ss-radius-md);
+    margin: 12px 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.ss-compass-reason p {
+    margin: 6px 0 0;
+    color: var(--ss-text);
+}
+
+.ss-compass-message {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ss-text);
+    margin: 12px 0 0;
+}
+
+.ss-compass-empty {
+    text-align: center;
+    padding: 28px 18px;
+    border: 1px dashed var(--ss-border);
+    border-radius: var(--ss-radius-lg);
+    background: var(--ss-surface);
+}
+
+.ss-compass-empty h3 {
+    font-family: var(--ss-font-heading);
+    color: var(--ss-text);
+}
+
+.ss-compass-empty p {
+    color: var(--ss-muted);
+    max-width: 480px;
+    margin: 8px auto;
+    line-height: 1.6;
+}
+
+.ss-compass-note {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    background: var(--ss-green-surface);
+    border-radius: var(--ss-radius-lg);
+    border: 1px solid var(--ss-border);
+}
+
+.ss-compass-note .ss-adaptive-artwork {
+    flex: 0 0 80px;
+    margin: 0;
+}
+
+.ss-compass-note p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ss-text);
+    margin: 4px 0;
+}
+
+.st-key-ss_compass_page [data-testid="stCaptionContainer"] {
+    color: var(--ss-muted);
+    opacity: 1;
+}
+
+.st-key-ss_compass_page [data-testid="stCaptionContainer"] p {
+    color: var(--ss-muted);
+    opacity: 1;
+}
+
+@media (max-width: 1100px) {
+    .ss-compass-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .ss-compass-hero {
+        flex-direction: column-reverse;
+        text-align: center;
+        padding: 20px;
+        gap: 12px;
+    }
+
+    .ss-compass-artwork {
+        flex: initial;
+        width: 110px;
+    }
+
+    .ss-compass-summary-grid {
+        gap: 8px;
+    }
+
+    .ss-compass-summary-card {
+        padding: 12px;
+        min-height: 130px;
+    }
+
+    .ss-compass-summary-value {
+        font-size: 1.8rem;
+    }
+
+    .ss-compass-card-heading h3 {
+        font-size: 1.15rem;
+    }
+
+    .ss-compass-accuracy {
+        font-size: 1.6rem;
+    }
+
+    .ss-compass-accuracy span {
+        display: block;
+        margin-left: 0;
+    }
+
+    .ss-compass-note {
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 340px) {
+    .ss-compass-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

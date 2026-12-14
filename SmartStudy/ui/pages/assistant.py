@@ -21,6 +21,11 @@ from ui.session import (
 
 from ui.theme import load_stylesheet
 
+from ui.revision_navigation import (
+    consume_revision_request,
+    build_revision_prompt,
+)
+
 
 def select_prompt(question: str) -> None:
     """Populate the composer without automatically calling the AI."""
@@ -123,6 +128,18 @@ def render() -> None:
 
     load_stylesheet("assistant.css")
 
+    revision_request = consume_revision_request(
+        st.session_state,
+        "assistant",
+    )
+
+    if revision_request is not None:
+        st.session_state["assistant_question"] = (
+            build_revision_prompt(
+                revision_request["topic"]
+            )
+        )
+
     with st.container(key="ss_assistant_page"):
 
         render_assistant_header(
@@ -131,6 +148,12 @@ def render() -> None:
 
         if "general_response" not in st.session_state:
             render_suggested_prompts(select_prompt)
+
+        if revision_request is not None:
+            st.info(
+                "Your revision prompt is ready. "
+                "You can edit it before submitting."
+            )
 
         conversation = st.container()
 

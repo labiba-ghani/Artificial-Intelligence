@@ -1,78 +1,129 @@
-"""Personalized learning recommendations page."""
+"""Personalized academic guidance through the Learning Compass."""
 
 import streamlit as st
 
-from services import recommendation_service
+from services import extended_recommendation_service
+
+from ui.components.recommendations import (
+    PRIORITY_FILTERS,
+    SORT_OPTIONS,
+    filter_recommendations,
+    render_compass_header,
+    render_priority_summary,
+    render_recommendation_card,
+    render_revision_actions,
+    render_empty_state,
+    render_encouragement,
+)
+
+from ui.theme import load_stylesheet
 
 
 def render() -> None:
-    """Render personalized revision recommendations."""
+    """Render evidence-aware personalized revision guidance."""
 
-    st.header("🎯 Personalized Learning Recommendations")
+    load_stylesheet("recommendations.css")
 
-    st.write(
-        "SmartStudy analyses your previous quiz performance "
-        "and recommends which topics you should revise."
-    )
+    with st.container(key="ss_compass_page"):
 
-    try:
-        recommendations = (
-            recommendation_service.get_display_recommendations()
+        render_compass_header()
+
+        try:
+            dashboard = (
+                extended_recommendation_service
+                .get_learning_compass()
+            )
+
+        except Exception:
+
+            st.error(
+                "Unable to load personalized recommendations. "
+                "Please try again."
+            )
+
+            return
+
+        recommendations = dashboard["recommendations"]
+        summary = dashboard["summary"]
+
+        render_priority_summary(summary)
+
+        minimum_attempts = dashboard["minimum_attempts"]
+
+        st.caption(
+            "Recommendations reflect your recorded quiz answers. "
+            f"Topics with fewer than {minimum_attempts} answers "
+            "are classified as limited data. "
+            "Observed accuracy is not a guarantee of mastery."
         )
 
         if not recommendations:
-            st.info(
-                "No personalized recommendations are available yet. "
-                "Complete some quizzes to receive revision suggestions."
+
+            render_empty_state()
+
+            st.page_link(
+                "ui/pages/quizzes.py",
+                label="Open Quiz Center",
+                icon=":material/quiz:",
             )
+
+            render_encouragement()
+
             return
 
-        for recommendation in recommendations:
+        st.subheader("Your next learning steps")
 
-            topic = recommendation["topic"]
-            accuracy = recommendation["accuracy"]
-            priority = recommendation["priority"]
-            message = recommendation["recommendation"]
+        search = st.text_input(
+            "Search topics",
+            placeholder="Find a learning topic...",
+            key="compass_search",
+        )
 
-            with st.container(border=True):
+        left, right = st.columns(2)
 
-                st.subheader(topic.title())
+        with left:
 
-                col1, col2 = st.columns(2)
+            priority = st.selectbox(
+                "Revision priority",
+                options=PRIORITY_FILTERS,
+                key="compass_priority",
+            )
 
-                with col1:
-                    st.metric(
-                        label="Quiz Accuracy",
-                        value=f"{accuracy:.2f}%",
-                    )
+        with right:
 
-                with col2:
-                    st.metric(
-                        label="Revision Priority",
-                        value=priority,
-                    )
+            sort_by = st.selectbox(
+                "Sort recommendations",
+                options=SORT_OPTIONS,
+                key="compass_sort",
+            )
 
-                st.progress(
-                    min(max(accuracy / 100, 0.0), 1.0)
-                )
-
-                if priority == "High":
-                    st.error(message)
-
-                elif priority == "Medium":
-                    st.warning(message)
-
-                else:
-                    st.success(message)
-
-    except Exception as error:
-        st.error(
-            "Unable to load personalized recommendations."
+        visible = filter_recommendations(
+            recommendations,
+            search=search,
+            priority=priority,
+            sort_by=sort_by,
         )
 
         st.caption(
-            f"Error type: {type(error).__name__}"
+            f"Showing {len(visible)} of "
+            f"{len(recommendations)} topics"
         )
+
+        if not visible:
+
+            render_empty_state(filtered=True)
+
+        else:
+
+            for item in visible:
+
+                with st.container(border=True):
+
+                    render_recommendation_card(item)
+                    render_revision_actions(item)
+
+        render_encouragement()
+
 
 if __name__ == "__main__":
     render()

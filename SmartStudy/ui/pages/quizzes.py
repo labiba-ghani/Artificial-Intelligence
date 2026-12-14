@@ -27,6 +27,11 @@ from ui.quiz_persistence import (
 
 from ui.theme import load_stylesheet
 
+from ui.revision_navigation import (
+    get_revision_request,
+    consume_revision_request,
+)
+
 from ui.quiz_session import (
     SESSION_LENGTHS,
     start_session,
@@ -488,6 +493,62 @@ def render() -> None:
     load_stylesheet("quizzes.css")
 
     render_quiz_header()
+
+    revision_request = get_revision_request(
+        st.session_state,
+        "quizzes",
+    )
+
+    if revision_request is not None:
+
+        if not has_searchable_document(st.session_state):
+            st.info(
+                "Your recommended topic is ready. "
+                "Upload a readable PDF in Study Documents, "
+                "then return to Quiz Center."
+            )
+
+        elif (
+            has_session(st.session_state)
+            or has_pending_answer(st.session_state)
+            or has_active_quiz(st.session_state)
+        ):
+            st.info(
+                "A recommended topic is waiting. "
+                "Finish or reset your existing practice "
+                "before preparing the new topic."
+            )
+
+        else:
+            request = consume_revision_request(
+                st.session_state,
+                "quizzes",
+            )
+
+            st.session_state["quiz_topic"] = (
+                request["topic"]
+            )
+
+            st.info(
+                "Your recommended topic is ready. "
+                "Choose a practice mode and generate "
+                "questions when you are ready."
+            )
+
+        if get_revision_request(
+            st.session_state,
+            "quizzes",
+        ) is not None:
+
+            if st.button(
+                "Dismiss recommended topic",
+                key="dismiss_compass_quiz_request",
+            ):
+                consume_revision_request(
+                    st.session_state,
+                    "quizzes",
+                )
+                st.rerun()
 
     if not has_searchable_document(st.session_state):
         render_quiz_empty_state()
