@@ -48,6 +48,7 @@ def load_stylesheet(filename: str) -> None:
         "quizzes.css",
         "analytics.css",
         "recommendations.css",
+        "planner.css",
     }
 
     if filename not in allowed_stylesheets:

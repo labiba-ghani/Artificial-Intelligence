@@ -1,9 +1,16 @@
-
-"""Personalized study planning interface."""
+﻿"""Personalized Study Diary interface."""
 
 import streamlit as st
 
 from services import study_plan_service
+from ui.theme import load_stylesheet
+from ui.components.planner import (
+    render_planner_header,
+    render_schedule_summary,
+    render_daily_chapters,
+    render_empty_state,
+    render_planner_note,
+)
 
 
 def remember_planner_preferences() -> None:
@@ -18,176 +25,145 @@ def remember_planner_preferences() -> None:
     )
 
 
-def generate_schedule(
-    study_minutes: int,
-    study_days: int,
-) -> None:
-    """Generate a personalized daily study schedule."""
+def generate_schedule(study_minutes: int, study_days: int) -> None:
+    """Generate a schedule using the existing planning service."""
 
-    with st.spinner(
-        "Creating your personalized study schedule..."
-    ):
-
+    with st.spinner("Scribble is organizing your study diary..."):
         try:
-
-            schedule = (
-                study_plan_service.get_daily_study_schedule(
-                    minutes_per_day=int(study_minutes),
-                    number_of_days=int(study_days),
-                )
+            schedule = study_plan_service.get_daily_study_schedule(
+                minutes_per_day=int(study_minutes),
+                number_of_days=int(study_days),
             )
 
         except Exception:
-
             st.error("Unable to generate your study plan.")
 
-        else:
+            if "study_schedule" in st.session_state:
+                st.warning(
+                    "Your previously generated study plan has been retained."
+                )
 
+        else:
             st.session_state["study_schedule"] = schedule
+
+            st.session_state["study_schedule_preferences"] = (
+                int(study_minutes),
+                int(study_days),
+            )
 
 
 def render_schedule() -> None:
-    """Display the generated study schedule."""
+    """Display the generated schedule."""
 
     if "study_schedule" not in st.session_state:
-
-        st.info(
-            "Choose your available study time "
-            "and generate a personalized plan."
-        )
-
+        render_empty_state()
         return
 
     schedule = st.session_state["study_schedule"]
 
-    if not schedule or not any(
-        day["sessions"] for day in schedule
-    ):
-
-        st.info(
-            "No study topics are available yet. "
-            "Complete some quizzes to generate a study plan."
-        )
-
+    if not schedule or not any(day["sessions"] for day in schedule):
+        render_empty_state(generated=True)
         return
 
-    total_study_minutes = sum(
-        day["total_minutes"] for day in schedule
+    generated_preferences = st.session_state.get(
+        "study_schedule_preferences"
     )
+
+    current_preferences = (
+        st.session_state.get("planner_minutes", 60),
+        st.session_state.get("planner_days", 7),
+    )
+
+    if (
+        generated_preferences is not None
+        and generated_preferences != current_preferences
+    ):
+        st.info(
+            "Your preferences have changed. Generate a new "
+            "study plan to apply them. The previous plan is shown below."
+        )
 
     st.success("Your personalized study plan is ready!")
 
-    col1, col2, col3 = st.columns(3)
+    render_schedule_summary(schedule)
 
-    col1.metric("Study Days", len(schedule))
-
-    col2.metric(
-        "Total Hours",
-        f"{total_study_minutes / 60:.1f}",
+    st.caption(
+        "Study time is allocated using your recorded quiz performance. "
+        "Topics with limited evidence require further practice before "
+        "a reliable performance classification can be made."
     )
 
-    col3.metric(
-        "Total Minutes",
-        total_study_minutes,
-    )
-
-    for day in schedule:
-
-        with st.expander(
-            f"Day {day['day']} — "
-            f"{day['total_minutes']} minutes",
-            expanded=(day["day"] == 1),
-        ):
-
-            for session in day["sessions"]:
-
-                st.subheader(
-                    session["topic"].title()
-                )
-
-                st.write(
-                    "**Classification:** "
-                    f"{session['classification']}"
-                )
-
-                st.write(
-                    "**Duration:** "
-                    f"{session['duration_minutes']} minutes"
-                )
-
-                st.write(
-                    "**Activity:** "
-                    f"{session['activity']}"
-                )
-
-                st.divider()
+    render_daily_chapters(schedule)
 
 
-def render() -> None:
-    """Render the personalized study planner."""
-
-    st.header("📅 Personalized Study Planner")
-
-    st.write(
-        "Create a personalized study schedule based on "
-        "your quiz performance and available study time."
-    )
+def render_planner_controls() -> None:
+    """Render the study time configuration controls."""
 
     if "planner_minutes" not in st.session_state:
-
         st.session_state["planner_minutes"] = (
-            st.session_state.get(
-                "study_minutes_preference",
-                60,
-            )
+            st.session_state.get("study_minutes_preference", 60)
         )
 
     if "planner_days" not in st.session_state:
-
         st.session_state["planner_days"] = (
-            st.session_state.get(
-                "study_days_preference",
-                7,
+            st.session_state.get("study_days_preference", 7)
+        )
+
+    with st.container(border=True, key="ss_diary_controls"):
+        st.subheader("Plan your study time")
+
+        st.caption(
+            "Set aside a realistic amount of time for your learning."
+        )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            study_minutes = st.number_input(
+                "Study minutes per day",
+                min_value=1,
+                max_value=480,
+                step=5,
+                key="planner_minutes",
+                on_change=remember_planner_preferences,
             )
+
+        with col2:
+            study_days = st.number_input(
+                "Number of study days",
+                min_value=1,
+                max_value=30,
+                step=1,
+                key="planner_days",
+                on_change=remember_planner_preferences,
+            )
+
+        total_minutes = study_minutes * study_days
+
+        st.caption(
+            f"Your available study time: {total_minutes:,} minutes "
+            f"({total_minutes / 60:.1f} hours)."
         )
 
-    col1, col2 = st.columns(2)
+        if st.button(
+            "Generate Study Plan",
+            type="primary",
+            icon=":material/calendar_month:",
+            width="stretch",
+        ):
+            generate_schedule(study_minutes, study_days)
 
-    with col1:
 
-        study_minutes = st.number_input(
-            "Study minutes per day",
-            min_value=1,
-            max_value=480,
-            step=5,
-            key="planner_minutes",
-            on_change=remember_planner_preferences,
-        )
+def render() -> None:
+    """Render the personalized Study Diary."""
 
-    with col2:
+    load_stylesheet("planner.css")
 
-        study_days = st.number_input(
-            "Number of study days",
-            min_value=1,
-            max_value=30,
-            step=1,
-            key="planner_days",
-            on_change=remember_planner_preferences,
-        )
-
-    if st.button(
-        "Generate Study Plan",
-        type="primary",
-    ):
-
-        generate_schedule(
-            study_minutes,
-            study_days,
-        )
-
-    st.divider()
-
-    render_schedule()
+    with st.container(key="ss_diary_page"):
+        render_planner_header()
+        render_planner_controls()
+        render_schedule()
+        render_planner_note()
 
 
 if __name__ == "__main__":
