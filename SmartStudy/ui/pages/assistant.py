@@ -27,14 +27,63 @@ from ui.revision_navigation import (
 )
 
 
-def select_prompt(question: str) -> None:
-    """Populate the composer without automatically calling the AI."""
+CONVERSATION_KEY = "assistant_conversation"
 
-    st.session_state["assistant_question"] = question
+
+def initialize_conversation() -> None:
+    """Preserve an existing response when upgrading the interface."""
+
+    if CONVERSATION_KEY in st.session_state:
+        return
+
+    conversation = []
+
+    response = st.session_state.get("general_response")
+    question = st.session_state.get(
+        "assistant_submitted_question"
+    )
+
+    if response is not None and question:
+        conversation.append({
+            "question": question,
+            "response": response,
+            "error": None,
+            "history_save_failed": st.session_state.get(
+                "assistant_history_save_failed", False
+            ),
+        })
+
+    st.session_state[CONVERSATION_KEY] = conversation
+
+
+def select_prompt(question: str) -> None:
+    """Populate the composer without calling the AI."""
+
+    st.session_state["assistant_pending_prompt"] = question
+
+
+def request_clear_chat() -> None:
+    """Request confirmation before clearing the conversation."""
+
+    st.session_state["assistant_clear_requested"] = True
+
+
+def cancel_clear_chat() -> None:
+    """Keep the existing conversation."""
+
+    st.session_state.pop(
+        "assistant_clear_requested", None
+    )
+
+
+def confirm_clear_chat() -> None:
+    """Clear temporary chat state without deleting learning history."""
+
+    clear_assistant_state(st.session_state)
 
 
 def process_question(question: str) -> None:
-    """Execute the existing assistant workflow."""
+    """Process one question and append its result."""
 
     question = question.strip()
 
@@ -42,8 +91,18 @@ def process_question(question: str) -> None:
         st.warning("Please enter a question first.")
         return
 
-    clear_assistant_state(st.session_state)
+    initialize_conversation()
 
+    entry = {
+        "question": question,
+        "response": None,
+        "error": None,
+        "history_save_failed": False,
+    }
+
+    # Maintain compatibility with existing latest-response state.
+    st.session_state.pop("general_response", None)
+    st.session_state.pop("general_answer", None)
     st.session_state.pop("assistant_submitted_question", None)
     st.session_state.pop("assistant_history_save_failed", None)
 
@@ -51,37 +110,27 @@ def process_question(question: str) -> None:
 
     try:
         with loading.container():
-
             render_thinking_state()
 
             with st.spinner("SmartStudy is thinking..."):
-
                 response = smartstudy_agent.run_agent_with_status(
                     question=question,
                     provider=get_provider(st.session_state),
                 )
 
+        entry["response"] = response
+
         st.session_state["general_response"] = response
+        st.session_state["assistant_submitted_question"] = question
 
-        st.session_state[
-            "assistant_submitted_question"
-        ] = question
-
-    except Exception as error:
-
-        st.error(
+    except Exception:
+        entry["error"] = (
             "Something went wrong while processing "
-            "your question."
-        )
-
-        st.caption(
-            f"Technical details: {type(error).__name__}"
+            "your question. Please try again."
         )
 
     else:
-
         if response.can_save_history:
-
             try:
                 memory_service.record_learning_activity(
                     interaction_type="general_question",
@@ -90,6 +139,8 @@ def process_question(question: str) -> None:
                 )
 
             except Exception:
+                entry["history_save_failed"] = True
+
                 st.session_state[
                     "assistant_history_save_failed"
                 ] = True
@@ -97,36 +148,103 @@ def process_question(question: str) -> None:
     finally:
         loading.empty()
 
+    st.session_state[CONVERSATION_KEY] = [
+        *st.session_state[CONVERSATION_KEY],
+        entry,
+    ]
+
 
 def render_conversation() -> None:
-    """Display the latest submitted question and response."""
+    """Display every question and response in chronological order."""
 
-    response = st.session_state.get("general_response")
+    for index, entry in enumerate(
+        st.session_state.get(CONVERSATION_KEY, [])
+    ):
+        with st.container(
+            key=f"ss_chat_turn_{index}"
+        ):
+            render_question(entry["question"])
 
-    if response is None:
-        return
+            if entry["response"] is not None:
+                render_agent_response(
+                    entry["response"],
+                    index=index,
+                )
 
-    question = st.session_state.get(
-        "assistant_submitted_question"
+            if entry["error"]:
+                st.error(entry["error"])
+
+            if entry["history_save_failed"]:
+                st.warning(
+                    "Your answer was generated, but "
+                    "could not be saved to learning history."
+                )
+
+
+def render_chat_controls() -> None:
+    """Render conversation controls and clear confirmation."""
+
+    conversation = st.session_state.get(
+        CONVERSATION_KEY, []
     )
 
-    if question:
-        render_question(question)
+    if not conversation:
+        return
 
-    render_agent_response(response)
+    left, right = st.columns([3, 1])
 
-    if st.session_state.get("assistant_history_save_failed"):
+    with left:
+        st.subheader("Your conversation")
+
+        count = len(conversation)
+
+        st.caption(
+            f"{count} "
+            f"{'question' if count == 1 else 'questions'}"
+            " in this session"
+        )
+
+    with right:
+        st.button(
+            "Clear Chat",
+            key="assistant_clear_chat",
+            icon=":material/delete:",
+            on_click=request_clear_chat,
+            use_container_width=True,
+        )
+
+    if st.session_state.get("assistant_clear_requested"):
 
         st.warning(
-            "Your answer was generated, but "
-            "could not be saved to learning history."
+            "Clear this conversation? Successfully saved "
+            "interactions will remain in Learning History. "
+            "Unsaved messages will be removed."
         )
+
+        confirm, cancel = st.columns(2)
+
+        with confirm:
+            st.button(
+                "Yes, clear chat",
+                key="assistant_confirm_clear",
+                on_click=confirm_clear_chat,
+                use_container_width=True,
+            )
+
+        with cancel:
+            st.button(
+                "Cancel",
+                key="assistant_cancel_clear",
+                on_click=cancel_clear_chat,
+                use_container_width=True,
+            )
 
 
 def render() -> None:
-    """Render the redesigned AI assistant page."""
+    """Render the continuous academic assistant."""
 
     load_stylesheet("assistant.css")
+    initialize_conversation()
 
     revision_request = consume_revision_request(
         st.session_state,
@@ -134,7 +252,7 @@ def render() -> None:
     )
 
     if revision_request is not None:
-        st.session_state["assistant_question"] = (
+        select_prompt(
             build_revision_prompt(
                 revision_request["topic"]
             )
@@ -146,7 +264,7 @@ def render() -> None:
             get_provider(st.session_state)
         )
 
-        if "general_response" not in st.session_state:
+        if not st.session_state[CONVERSATION_KEY]:
             render_suggested_prompts(select_prompt)
 
         if revision_request is not None:
@@ -155,14 +273,17 @@ def render() -> None:
                 "You can edit it before submitting."
             )
 
+        controls = st.container()
         conversation = st.container()
 
         question, submitted = render_composer()
 
         if submitted:
-
             with conversation:
                 process_question(question)
+
+        with controls:
+            render_chat_controls()
 
         with conversation:
             render_conversation()

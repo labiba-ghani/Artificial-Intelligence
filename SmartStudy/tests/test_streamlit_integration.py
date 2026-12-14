@@ -128,10 +128,8 @@ class TestStreamlitIntegration(unittest.TestCase):
 
     def find_question_input(self):
 
-        return next(
-            element
-            for element in self.app.text_area
-            if element.label == "What would you like to learn?"
+        return self.app.chat_input(
+            key="assistant_question"
         )
 
     def find_provider_selector(self):
@@ -146,7 +144,6 @@ class TestStreamlitIntegration(unittest.TestCase):
 
         self.find_question_input().set_value(question)
 
-        self.find_button("Ask SmartStudy").click()
 
         self.app.run()
 
@@ -344,7 +341,7 @@ class TestStreamlitIntegration(unittest.TestCase):
             self.markdown_text(),
         )
 
-    def test_unexpected_exception_clears_previous_answer(self):
+    def test_unexpected_exception_preserves_previous_answer(self):
 
         self.submit_question()
 
@@ -359,7 +356,7 @@ class TestStreamlitIntegration(unittest.TestCase):
             self.error_text(),
         )
 
-        self.assertNotIn(
+        self.assertIn(
             "A primary key uniquely identifies a row.",
             self.markdown_text(),
         )
@@ -371,7 +368,7 @@ class TestStreamlitIntegration(unittest.TestCase):
 
         self.mock_memory.assert_called_once()
 
-    def test_new_answer_replaces_previous_answer(self):
+    def test_new_answer_preserves_previous_answer(self):
 
         self.submit_question()
 
@@ -388,7 +385,7 @@ class TestStreamlitIntegration(unittest.TestCase):
             self.markdown_text(),
         )
 
-        self.assertNotIn(
+        self.assertIn(
             "A primary key uniquely identifies a row.",
             self.markdown_text(),
         )

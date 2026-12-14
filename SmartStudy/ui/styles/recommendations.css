@@ -1,4 +1,4 @@
-﻿/*
+/*
  * SmartStudy - Learning Compass
  * Cozy Academic x Playful Minimalism
  */
@@ -332,4 +332,27 @@
     .ss-compass-summary-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* Phase 13.16 - Page refinements */
+.ss-compass-hero {
+    padding: 20px;
+    gap: 16px;
+}
+
+.ss-compass-summary-card {
+    min-height: 110px;
+    padding: 14px;
+}
+
+.st-key-ss_compass_page
+button[kind="primary"] {
+    background: var(--ss-primary);
+    color: var(--ss-primary-text);
+    border-color: var(--ss-primary);
+}
+
+.st-key-ss_compass_page
+button[kind="primary"] p {
+    color: var(--ss-primary-text);
 }

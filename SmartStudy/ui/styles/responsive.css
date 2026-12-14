@@ -41,3 +41,85 @@
     }
 
 }
+/* Phase 13.16 — Global accessibility refinements */
+
+[data-testid="stButton"] button[kind="primary"] {
+    background-color: var(--ss-primary);
+    color: var(--ss-primary-text);
+    border-color: var(--ss-primary);
+}
+
+[data-testid="stButton"] button[kind="primary"] p {
+    color: inherit;
+}
+
+[data-testid="stButton"] button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+[data-testid="stAppViewContainer"] button:focus-visible,
+[data-testid="stAppViewContainer"] a:focus-visible {
+    outline: 2px solid var(--ss-primary);
+    outline-offset: 3px;
+}
+
+[data-testid="stCaptionContainer"] {
+    color: var(--ss-muted);
+}
+
+[data-testid="stMetricLabel"] p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stMetricValue"] {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+
+    [data-testid="stMetricValue"] {
+        font-size: clamp(1.3rem, 5vw, 1.8rem);
+    }
+
+    [data-testid="stMetricLabel"] p {
+        font-size: 0.8rem;
+    }
+
+    [data-testid="stButton"] button {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .stApp *,
+    .stApp *::before,
+    .stApp *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Phase 13.16 - Page refinements */
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 4.5rem;
+    }
+
+    .ss-settings-hero,
+    .ss-scrapbook-hero,
+    .ss-diary-hero,
+    .ss-quiz-hero,
+    .ss-compass-hero {
+        padding: 16px;
+        gap: 10px;
+    }
+}
+
+[data-testid="stCaptionContainer"] p {
+    color: var(--ss-muted);
+    opacity: 1;
+}

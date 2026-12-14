@@ -189,9 +189,9 @@ def test_assistant_receives_editable_revision_prompt(monkeypatch):
 
         assert len(app.exception) == 0
 
-        assert app.text_area(
-            key="assistant_question"
-        ).value == build_revision_prompt("CSP")
+        assert app.session_state[
+            "assistant_last_prefilled_prompt"
+        ] == build_revision_prompt("CSP")
 
         assert get_revision_request(
             app.session_state,
@@ -200,13 +200,9 @@ def test_assistant_receives_editable_revision_prompt(monkeypatch):
 
         agent.assert_not_called()
 
-        app.text_area(
-            key="assistant_question"
-        ).set_value("My edited revision question").run()
-
-        assert app.text_area(
-            key="assistant_question"
-        ).value == "My edited revision question"
+        # Native chat input submits when AppTest sets its value.
+        # Editing without submission is verified in the browser.
+        assert len(app.chat_input) == 1
 
         agent.assert_not_called()
 

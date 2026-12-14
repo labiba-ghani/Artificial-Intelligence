@@ -72,16 +72,9 @@ def assistant():
 
 def submit_question(app, question):
 
-    app.text_area(
+    app.chat_input(
         key="assistant_question"
-    ).set_value(question)
-
-    button = next(
-        item for item in app.button
-        if item.label == "Ask SmartStudy"
-    )
-
-    button.click().run()
+    ).set_value(question).run()
 
     assert not app.exception
 
@@ -129,9 +122,9 @@ def test_prompt_populates_composer(assistant, index):
 
     assert not app.exception
 
-    assert app.text_area(
-        key="assistant_question"
-    ).value == SUGGESTED_PROMPTS[index][2]
+    assert app.session_state[
+        "assistant_last_prefilled_prompt"
+    ] == SUGGESTED_PROMPTS[index][2]
 
     agent.assert_not_called()
     memory.assert_not_called()
@@ -207,7 +200,7 @@ def test_memory_warning_persists_after_rerun(assistant):
     memory.assert_called_once()
 
 
-def test_new_question_replaces_previous_question(assistant):
+def test_new_question_preserves_previous_question(assistant):
 
     app, agent, memory = assistant
 
@@ -219,11 +212,20 @@ def test_new_question_replaces_previous_question(assistant):
         == "Explain foreign keys."
     )
 
+    conversation = app.session_state["assistant_conversation"]
+
+    assert len(conversation) == 2
+
+    assert [entry["question"] for entry in conversation] == [
+        "Explain primary keys.",
+        "Explain foreign keys.",
+    ]
+
     assert agent.call_count == 2
     assert memory.call_count == 2
 
 
-def test_exception_clears_previous_question(assistant):
+def test_exception_preserves_previous_conversation(assistant):
 
     app, agent, memory = assistant
 
@@ -246,6 +248,12 @@ def test_exception_clears_previous_question(assistant):
         "Sensitive internal details" not in error.value
         for error in app.error
     )
+
+    conversation = app.session_state["assistant_conversation"]
+
+    assert len(conversation) == 2
+    assert conversation[0]["response"] is not None
+    assert conversation[1]["error"] is not None
 
     memory.assert_called_once()
 
@@ -295,7 +303,7 @@ def test_partial_response_is_preserved(assistant):
     memory.assert_called_once()
 
 
-def test_new_request_clears_previous_history_warning(assistant):
+def test_new_request_preserves_previous_history_warning(assistant):
 
     app, agent, memory = assistant
 
@@ -307,8 +315,132 @@ def test_new_request_clears_previous_history_warning(assistant):
 
     submit_question(app, "Explain foreign keys.")
 
-    assert not any(
+    assert any(
         "could not be saved to learning history"
         in warning.value
         for warning in app.warning
     )
+
+    conversation = app.session_state["assistant_conversation"]
+
+    assert conversation[0]["history_save_failed"] is True
+    assert conversation[1]["history_save_failed"] is False
+
+
+def test_clear_chat_requires_confirmation(assistant):
+
+    app, agent, memory = assistant
+
+    submit_question(app, "Explain arrays.")
+
+    app.button(
+        key="assistant_clear_chat"
+    ).click().run()
+
+    assert not app.exception
+
+    assert len(
+        app.session_state["assistant_conversation"]
+    ) == 1
+
+    assert any(
+        "Clear this conversation?" in warning.value
+        for warning in app.warning
+    )
+
+    memory.assert_called_once()
+
+
+def test_cancel_clear_preserves_conversation(assistant):
+
+    app, agent, memory = assistant
+
+    submit_question(app, "Explain arrays.")
+
+    app.button(
+        key="assistant_clear_chat"
+    ).click().run()
+
+    app.button(
+        key="assistant_cancel_clear"
+    ).click().run()
+
+    assert not app.exception
+
+    assert len(
+        app.session_state["assistant_conversation"]
+    ) == 1
+
+    agent.assert_called_once()
+    memory.assert_called_once()
+
+
+def test_confirm_clear_removes_only_visible_chat(assistant):
+
+    app, agent, memory = assistant
+
+    submit_question(app, "Explain arrays.")
+    submit_question(app, "Explain stacks.")
+
+    app.button(
+        key="assistant_clear_chat"
+    ).click().run()
+
+    app.button(
+        key="assistant_confirm_clear"
+    ).click().run()
+
+    assert not app.exception
+
+    assert app.session_state["assistant_conversation"] == []
+
+    assert "general_response" not in app.session_state
+
+    assert app.session_state["provider"] == "groq"
+
+    assert agent.call_count == 2
+    assert memory.call_count == 2
+
+
+def test_conversation_survives_navigation(assistant):
+
+    app, agent, memory = assistant
+
+    submit_question(app, "Explain arrays.")
+    submit_question(app, "Explain stacks.")
+
+    app.switch_page("ui/pages/settings.py").run()
+    app.switch_page("ui/pages/assistant.py").run()
+
+    assert not app.exception
+
+    assert len(
+        app.session_state["assistant_conversation"]
+    ) == 2
+
+    assert agent.call_count == 2
+    assert memory.call_count == 2
+
+
+def test_multiple_messages_do_not_duplicate_history(assistant):
+
+    app, agent, memory = assistant
+
+    for question in [
+        "Explain arrays.",
+        "Explain stacks.",
+        "Explain queues.",
+    ]:
+        submit_question(app, question)
+
+    app.run()
+    app.run()
+
+    assert not app.exception
+
+    assert len(
+        app.session_state["assistant_conversation"]
+    ) == 3
+
+    assert agent.call_count == 3
+    assert memory.call_count == 3

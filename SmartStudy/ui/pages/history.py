@@ -1,4 +1,4 @@
-﻿"""Searchable Learning Scrapbook page for SmartStudy."""
+"""Searchable Learning Scrapbook page for SmartStudy."""
 
 import streamlit as st
 
@@ -82,7 +82,7 @@ def render_filters():
             )
 
         with right:
-            st.button(
+            refreshed = st.button(
                 "Refresh Learning History",
                 key="scrapbook_refresh",
                 icon=":material/refresh:",
@@ -95,6 +95,7 @@ def render_filters():
         "quiz_mode": quiz_mode,
         "sort": sort,
         "page_size": page_size,
+        "refreshed": refreshed,
     }
 
 
@@ -142,6 +143,7 @@ def render():
         render_history_header()
 
         filters = render_filters()
+        refreshed = filters.pop("refreshed")
 
         try:
             history = (
@@ -159,6 +161,12 @@ def render():
             return
 
         st.session_state["scrapbook_page"] = history["page"]
+
+        if refreshed:
+            st.toast(
+                "Learning history refreshed successfully.",
+                icon=":material/check_circle:",
+            )
 
         render_history_summary(history["counts"])
 

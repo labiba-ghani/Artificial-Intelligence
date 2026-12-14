@@ -1,4 +1,4 @@
-﻿/* SmartStudy — The Practice Notebook */
+/* SmartStudy — The Practice Notebook */
 
 .ss-quiz-hero {
     display: flex;
@@ -303,5 +303,59 @@
     .st-key-ss_quiz_progress,
     .st-key-ss_quiz_summary {
         padding: 16px;
+    }
+}
+
+/* Phase 13.16 - Page refinements */
+.ss-quiz-hero {
+    padding: 20px;
+    gap: 16px;
+}
+
+.ss-quiz-hero .ss-adaptive-artwork {
+    width: 120px;
+    height: 120px;
+    aspect-ratio: auto;
+}
+
+.st-key-ss_quiz_question
+[data-testid="stRadio"] [role="radiogroup"] {
+    width: 100%;
+    gap: 8px;
+}
+
+.st-key-ss_quiz_question
+[data-testid="stRadio"] label {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    overflow-wrap: anywhere;
+}
+
+.st-key-ss_quiz_question
+[data-testid="stRadio"] label > div:last-child {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (min-width: 601px) {
+    .ss-quiz-hero {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        text-align: left;
+    }
+}
+
+@media (max-width: 600px) {
+    .ss-quiz-hero {
+        flex-direction: column-reverse;
+        text-align: center;
+        padding: 16px;
+    }
+
+    .ss-quiz-hero .ss-adaptive-artwork {
+        flex: initial;
+        width: 95px;
+        height: 95px;
     }
 }

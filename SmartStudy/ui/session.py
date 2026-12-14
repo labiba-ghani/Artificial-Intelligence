@@ -1,4 +1,4 @@
-﻿
+
 """Shared presentation state for SmartStudy's multipage interface."""
 
 from collections.abc import MutableMapping
@@ -15,6 +15,7 @@ QUIZ_STATE_KEYS = (
     "quiz_practice_session",
     "quiz_database_session_id",
     "quiz_attempt_id",
+    "quiz_end_confirmation",
     "current_quiz",
     "quiz_result",
     "quiz_selected_answer",
@@ -36,6 +37,13 @@ DOCUMENT_STATE_KEYS = (
 ASSISTANT_STATE_KEYS = (
     "general_answer",
     "general_response",
+    "assistant_conversation",
+    "assistant_submitted_question",
+    "assistant_history_save_failed",
+    "assistant_question",
+    "assistant_clear_requested",
+    "assistant_pending_prompt",
+    "assistant_last_prefilled_prompt",
 )
 
 
@@ -212,4 +220,3 @@ def is_quiz_answer_locked(
     """Check whether the current quiz has been evaluated."""
 
     return state.get("quiz_result") is not None
-

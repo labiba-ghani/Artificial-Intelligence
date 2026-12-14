@@ -186,3 +186,30 @@
     }
 }
 
+/* Phase 13.16 - Page refinements */
+.st-key-ss_analytics_page
+[data-testid="stMetricLabel"] {
+    overflow: visible;
+    white-space: normal;
+    height: auto;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetricLabel"] p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetricValue"] {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+    .st-key-ss_analytics_page
+    [data-testid="stMetric"] {
+        min-height: 100px;
+        padding: 10px;
+    }
+}

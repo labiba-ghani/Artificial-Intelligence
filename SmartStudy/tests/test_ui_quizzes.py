@@ -577,6 +577,11 @@ def test_end_session_preserves_saved_history(environment):
         "End Practice Session",
     ).click().run()
 
+    find_button(
+        app,
+        "Confirm End Session",
+    ).click().run()
+
     assert_no_exceptions(app)
 
     assert "quiz_practice_session" not in app.session_state
@@ -675,6 +680,11 @@ def test_practice_session_database_classification(environment):
         "End Practice Session",
     ).click().run()
 
+    find_button(
+        app,
+        "Confirm End Session",
+    ).click().run()
+
     assert_no_exceptions(app)
 
     session = practice_session_service.get_practice_session(
@@ -737,4 +747,3 @@ def test_failed_save_blocks_advancement_and_allows_retry(environment):
     assert len(db_manager.get_all_quiz_records()) == 1
 
     assert find_button(app, "Next Question") is not None
-

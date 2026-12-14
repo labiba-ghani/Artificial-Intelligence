@@ -1,3 +1,4 @@
+from ui.components.math_formatting import format_math_markdown
 """Reusable conversational interface components for SmartStudy."""
 
 from html import escape
@@ -115,7 +116,6 @@ def render_suggested_prompts(on_select) -> None:
                             artwork,
                             width=80,
                         )}
-                        <h3>{escape(title)}</h3>
                         <p>{escape(description)}</p>
                     </div>
                     """
@@ -138,9 +138,7 @@ def render_question(question: str) -> None:
         <div class="ss-question-row">
             <div class="ss-question-bubble">
                 <div class="ss-question-label">You</div>
-                <div class="ss-question-text">
-                    {escape(question)}
-                </div>
+                <div class="ss-question-text">{escape(question)}</div>
             </div>
         </div>
         """
@@ -163,10 +161,13 @@ def render_thinking_state() -> None:
     )
 
 
-def render_agent_response(response: AgentResponse) -> None:
+def render_agent_response(
+    response: AgentResponse,
+    index: int = 0,
+) -> None:
     """Render structured responses without changing their content."""
 
-    with st.container(key="ss_assistant_response"):
+    with st.container(key=f"ss_assistant_response_{index}"):
 
         st.html(
             f"""
@@ -199,43 +200,34 @@ def render_agent_response(response: AgentResponse) -> None:
             )
 
         st.markdown(
-            response.answer,
+            format_math_markdown(response.answer),
             unsafe_allow_html=False,
         )
 
 
 def render_composer() -> tuple[str, bool]:
-    """Render the question input and submission controls."""
+    """Support keyboard and button-based chat submission."""
 
     with st.container(key="ss_assistant_composer"):
 
-        question = st.text_area(
-            "What would you like to learn?",
-            placeholder=(
-                "Ask a question, explore a topic, "
-                "or discover your next learning step..."
-            ),
-            key="assistant_question",
-            height=110,
+        pending_prompt = st.session_state.pop(
+            "assistant_pending_prompt", None
         )
 
-        left, right = st.columns([3, 2])
+        if pending_prompt is not None:
+            st.session_state["assistant_question"] = pending_prompt
 
-        with left:
-            st.html(
-                """
-                <div class="ss-composer-note">
-                    Small questions lead to big discoveries.
-                </div>
-                """
-            )
+            st.session_state[
+                "assistant_last_prefilled_prompt"
+            ] = pending_prompt
 
-        with right:
-            submitted = st.button(
-                "Ask SmartStudy",
-                type="primary",
-                use_container_width=True,
-                icon=":material/arrow_forward:",
-            )
+        question = st.chat_input(
+            "Ask SmartStudy anything...",
+            key="assistant_question",
+        )
 
-    return question, submitted
+        st.caption(
+            "Enter to send | Shift + Enter for a new line"
+        )
+
+    return question or "", question is not None

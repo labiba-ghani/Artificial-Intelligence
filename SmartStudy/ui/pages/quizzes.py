@@ -1,3 +1,4 @@
+from ui.components.math_formatting import format_math_markdown
 """Adaptive quiz generation and evaluation interface."""
 
 import streamlit as st
@@ -242,9 +243,9 @@ def render_quiz_result() -> None:
         f"{quiz['options'][correct_index]}"
     )
 
-    st.write(
+    st.markdown(
         "**Explanation:** "
-        f"{result['explanation']}"
+        + format_math_markdown(result["explanation"])
     )
 
     if st.session_state.get("quiz_history_save_failed"):
@@ -278,13 +279,6 @@ def render_active_quiz() -> None:
 
     with st.container(key="ss_quiz_question"):
 
-        if difficulty:
-
-            st.info(
-                "Adaptive Quiz Difficulty: "
-                f"{difficulty.capitalize()}"
-            )
-
         render_question_heading(
             topic=st.session_state.get(
                 "active_quiz_topic",
@@ -296,7 +290,7 @@ def render_active_quiz() -> None:
 
         st.subheader("Quiz Question")
 
-        st.write(quiz["question"])
+        st.markdown(format_math_markdown(quiz["question"]))
 
         if "quiz_answer_widget" not in st.session_state:
 
@@ -481,10 +475,44 @@ def render_continuous_session() -> None:
             args=(session["topic"], True),
         )
 
-    st.button(
-        "End Practice Session",
-        on_click=reset_quiz,
-    )
+    if st.session_state.get("quiz_end_confirmation"):
+
+        st.warning(
+            "End this practice session? Your saved answers "
+            "will remain in your learning history."
+        )
+
+        confirm, cancel = st.columns(2)
+
+        with confirm:
+            if st.button(
+                "Confirm End Session",
+                key="quiz_confirm_end",
+                type="primary",
+            ):
+                if reset_quiz():
+                    st.session_state.pop(
+                        "quiz_end_confirmation", None
+                    )
+                    st.rerun()
+
+        with cancel:
+            if st.button(
+                "Continue Practice",
+                key="quiz_cancel_end",
+            ):
+                st.session_state.pop(
+                    "quiz_end_confirmation", None
+                )
+                st.rerun()
+
+    else:
+        if st.button(
+            "End Practice Session",
+            key="quiz_request_end",
+        ):
+            st.session_state["quiz_end_confirmation"] = True
+            st.rerun()
 
 
 def render() -> None:
