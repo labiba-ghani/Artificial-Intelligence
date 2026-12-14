@@ -5,7 +5,6 @@ import streamlit as st
 from services import (
     adaptive_quiz_service,
     quiz_service,
-    memory_service,
 )
 
 from ui.components.quiz import (
@@ -16,6 +15,14 @@ from ui.components.quiz import (
     render_question_heading,
     render_result_artwork,
     render_quiz_idle,
+)
+
+from ui.quiz_persistence import (
+    initialize_attempt,
+    start_persistent_session,
+    persist_answer,
+    has_pending_answer,
+    prepare_quiz_reset,
 )
 
 from ui.theme import load_stylesheet
@@ -40,12 +47,21 @@ from ui.session import (
 )
 
 
-def reset_quiz() -> None:
+def reset_quiz() -> bool:
     """Reset quiz progress without removing the document."""
+
+    if not prepare_quiz_reset(st.session_state):
+        st.warning(
+            "Unable to reset practice. Save any pending "
+            "answer or try again."
+        )
+        return False
 
     clear_quiz_state(st.session_state)
 
     st.session_state.pop("quiz_answer_widget", None)
+
+    return True
 
 
 def reset_current_question() -> None:
@@ -58,6 +74,7 @@ def reset_current_question() -> None:
         "active_quiz_topic",
         "quiz_difficulty",
         "quiz_history_save_failed",
+        "quiz_attempt_id",
         "quiz_answer_widget",
     ):
         st.session_state.pop(key, None)
@@ -74,6 +91,10 @@ def remember_selected_answer() -> None:
 
 def generate_quiz(topic: str, continuous: bool = False) -> None:
     """Generate a new adaptive quiz from the active document."""
+
+    if has_pending_answer(st.session_state):
+        st.warning("Save your current answer first.")
+        return
 
     topic = topic.strip()
 
@@ -129,7 +150,10 @@ def generate_quiz(topic: str, continuous: bool = False) -> None:
 
                 reset_current_question()
             else:
-                reset_quiz()
+                if not reset_quiz():
+                    return
+
+            initialize_attempt(st.session_state)
 
             st.session_state["current_quiz"] = quiz
 
@@ -173,24 +197,7 @@ def submit_answer(selected_answer) -> None:
 
     st.session_state["quiz_selected_answer"] = selected_answer
 
-    try:
-
-        memory_service.record_learning_activity(
-            interaction_type="quiz",
-            topic=st.session_state["active_quiz_topic"],
-            content=(
-                f"Selected answer: "
-                f"{quiz['options'][selected_answer]}\n"
-                f"Correct answer: "
-                f"{quiz['options'][result['correct_answer']]}\n"
-                f"Explanation: {result['explanation']}"
-            ),
-            score=result["score"],
-        )
-
-    except Exception:
-
-        st.session_state["quiz_history_save_failed"] = True
+    persist_answer(st.session_state)
 
 
 def render_quiz_result() -> None:
@@ -240,6 +247,15 @@ def render_quiz_result() -> None:
         st.warning(
             "Your quiz was evaluated, but "
             "the result could not be saved."
+        )
+
+        st.button(
+            "Retry Saving Answer",
+            key="quiz_retry_save",
+            on_click=lambda: persist_answer(
+                st.session_state
+            ),
+            type="primary",
         )
 
 
@@ -307,7 +323,11 @@ def render_active_quiz() -> None:
 
         render_quiz_result()
 
-    if locked and not has_session(st.session_state):
+    if (
+        locked
+        and not has_session(st.session_state)
+        and not has_pending_answer(st.session_state)
+    ):
         st.button(
             "Generate Another Question",
             key="quiz_generate_another",
@@ -319,6 +339,7 @@ def render_active_quiz() -> None:
     if not has_session(st.session_state):
         st.button(
             "Reset Quiz",
+            disabled=has_pending_answer(st.session_state),
             on_click=reset_quiz,
         )
 
@@ -327,6 +348,39 @@ def render_session_progress() -> None:
     """Display the current practice session progress."""
 
     summary = get_session_summary(st.session_state)
+
+    if has_pending_answer(st.session_state):
+        summary = summary.copy()
+
+        result = st.session_state.get("quiz_result")
+
+        if result is not None and summary["answered"] > 0:
+            summary["answered"] -= 1
+
+            if result["score"] == 1:
+                summary["correct"] -= 1
+            else:
+                summary["incorrect"] -= 1
+
+            summary["remaining"] = (
+                summary["total_questions"] - summary["answered"]
+            )
+
+            summary["progress"] = (
+                summary["answered"] / summary["total_questions"]
+            )
+
+            summary["accuracy"] = (
+                summary["correct"] / summary["answered"] * 100
+                if summary["answered"] else 0
+            )
+
+            summary["completed"] = False
+
+        st.warning(
+            "Your latest answer has been evaluated but is not "
+            "saved yet. Retry saving to update your progress."
+        )
 
     with st.container(key="ss_quiz_progress"):
         st.subheader("Your practice session")
@@ -398,6 +452,9 @@ def render_continuous_session() -> None:
     if has_active_quiz(st.session_state):
         render_active_quiz()
 
+    if has_pending_answer(st.session_state):
+        return
+
     if is_session_complete(st.session_state):
         render_session_results()
         return
@@ -438,6 +495,10 @@ def render() -> None:
 
     if has_session(st.session_state):
         render_continuous_session()
+        return
+
+    if has_pending_answer(st.session_state):
+        render_active_quiz()
         return
 
     st.subheader("Prepare your practice session")
@@ -485,7 +546,21 @@ def render() -> None:
 
             try:
                 if mode == "Practice Session":
-                    reset_quiz()
+                    if not reset_quiz():
+                        return
+
+                    try:
+                        start_persistent_session(
+                            st.session_state,
+                            topic,
+                            total_questions,
+                        )
+                    except Exception:
+                        st.error(
+                            "Unable to start the practice session. "
+                            "Please try again."
+                        )
+                        return
 
                     start_session(
                         st.session_state,
@@ -495,7 +570,9 @@ def render() -> None:
 
                     generate_quiz(topic, continuous=True)
 
-                    st.rerun()
+                    loading.empty()
+                    render_continuous_session()
+                    return
 
                 else:
                     generate_quiz(topic)

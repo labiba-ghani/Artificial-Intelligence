@@ -3,7 +3,7 @@
 import sqlite3
 from contextlib import closing
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def migrate_database(database_path):
@@ -129,9 +129,23 @@ def migrate_database(database_path):
                     "Foreign key validation failed."
                 )
 
-            connection.execute("PRAGMA user_version = 1")
+            if "attempt_id" not in columns:
+                connection.execute("""
+                    ALTER TABLE learning_history
+                    ADD COLUMN attempt_id TEXT
+                """)
+
+            connection.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS
+                    idx_learning_history_attempt_id
+                ON learning_history(attempt_id)
+                WHERE attempt_id IS NOT NULL
+            """)
+
+            connection.execute("PRAGMA user_version = 2")
             connection.commit()
 
         except Exception:
             connection.rollback()
             raise
+

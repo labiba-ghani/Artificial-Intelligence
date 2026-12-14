@@ -33,11 +33,21 @@ from ui.session import (
     store_document,
 )
 
+from ui.quiz_persistence import prepare_quiz_reset
+
 from ui.theme import load_stylesheet
 
 
 def remove_document() -> None:
     """Remove the active document and dependent learning state."""
+
+    if not prepare_quiz_reset(st.session_state):
+        st.warning(
+            "Unable to remove the document. "
+            "Save any pending quiz answer first "
+            "or try again."
+        )
+        return
 
     clear_document_state(st.session_state)
 
@@ -73,6 +83,14 @@ def process_document(uploaded_file) -> None:
         else:
             chunks = []
             retriever = None
+
+        if not prepare_quiz_reset(st.session_state):
+            st.warning(
+                "Unable to replace the document. "
+                "Save any pending quiz answer first "
+                "or try again."
+            )
+            return
 
         store_document(
             st.session_state,

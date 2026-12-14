@@ -1,4 +1,4 @@
-﻿"""Integration tests for the SmartStudy Practice Notebook."""
+"""Integration tests for the SmartStudy Practice Notebook."""
 
 from pathlib import Path
 from unittest.mock import Mock
@@ -12,6 +12,9 @@ from services import (
     memory_service,
     recommendation_service,
 )
+
+from database import db_manager
+from services import practice_session_service
 
 from ui.quiz_session import get_session_summary
 
@@ -47,10 +50,27 @@ def assert_no_exceptions(app):
 
 
 @pytest.fixture
-def environment(monkeypatch):
+def environment(monkeypatch, tmp_path):
+
+    monkeypatch.setattr(
+        db_manager,
+        "DATABASE_PATH",
+        tmp_path / "quiz_test.db",
+    )
+
+    db_manager.initialize_database()
 
     generator = Mock(return_value=make_quiz())
-    memory = Mock()
+    quick_save = practice_session_service.record_quick_practice_answer
+    session_save = practice_session_service.record_session_answer
+
+    def save_answer(**kwargs):
+        if "session_id" in kwargs:
+            return session_save(**kwargs)
+
+        return quick_save(**kwargs)
+
+    memory = Mock(side_effect=save_answer)
     difficulty = Mock(return_value="easy")
 
     monkeypatch.setattr(
@@ -66,8 +86,14 @@ def environment(monkeypatch):
     )
 
     monkeypatch.setattr(
-        memory_service,
-        "record_learning_activity",
+        practice_session_service,
+        "record_quick_practice_answer",
+        memory,
+    )
+
+    monkeypatch.setattr(
+        practice_session_service,
+        "record_session_answer",
         memory,
     )
 
@@ -582,3 +608,133 @@ def test_history_failure_does_not_erase_score(environment):
     assert app.radio(key="quiz_answer_widget").disabled
 
     memory.assert_called_once()
+
+
+def test_quick_practice_database_classification(environment):
+    app, _, memory, _ = environment
+
+    open_quizzes(app)
+    generate_quick_quiz(app)
+    submit_answer(app, 2)
+
+    with db_manager.get_database_connection() as connection:
+        rows = connection.execute("""
+            SELECT quiz_mode, practice_session_id,
+                   question_number, attempt_id, score
+            FROM learning_history
+            WHERE interaction_type = 'quiz'
+        """).fetchall()
+
+    assert len(rows) == 1
+
+    mode, session_id, number, attempt_id, score = rows[0]
+
+    assert mode == "quick"
+    assert session_id is None
+    assert number is None
+    assert attempt_id
+    assert score == 1
+
+    app.run()
+    app.run()
+
+    assert len(db_manager.get_all_quiz_records()) == 1
+    memory.assert_called_once()
+
+
+def test_practice_session_database_classification(environment):
+    app, _, memory, _ = environment
+
+    open_quizzes(app)
+    start_practice(app)
+
+    session_id = app.session_state["quiz_database_session_id"]
+
+    submit_answer(app, 2)
+
+    session = practice_session_service.get_practice_session(
+        session_id
+    )
+
+    assert session["status"] == "active"
+    assert session["answered"] == 1
+    assert session["correct"] == 1
+
+    with db_manager.get_database_connection() as connection:
+        rows = connection.execute("""
+            SELECT quiz_mode, practice_session_id,
+                   question_number, score
+            FROM learning_history
+            WHERE interaction_type = 'quiz'
+        """).fetchall()
+
+    assert rows == [("session", session_id, 1, 1)]
+
+    find_button(
+        app,
+        "End Practice Session",
+    ).click().run()
+
+    assert_no_exceptions(app)
+
+    session = practice_session_service.get_practice_session(
+        session_id
+    )
+
+    assert session["status"] == "abandoned"
+    assert session["answered"] == 1
+    assert session["correct"] == 1
+
+    memory.assert_called_once()
+
+
+def test_failed_save_blocks_advancement_and_allows_retry(environment):
+    app, _, memory, _ = environment
+
+    original_save = memory.side_effect
+
+    open_quizzes(app)
+    start_practice(app)
+
+    session_id = app.session_state["quiz_database_session_id"]
+
+    memory.side_effect = RuntimeError("Database unavailable")
+
+    submit_answer(app, 2)
+
+    assert app.session_state["quiz_history_save_failed"]
+    assert app.session_state["quiz_result"]["score"] == 1
+
+    session = practice_session_service.get_practice_session(
+        session_id
+    )
+
+    assert session["answered"] == 0
+
+    assert not any(
+        button.label == "Next Question"
+        for button in app.button
+    )
+
+    memory.side_effect = original_save
+
+    find_button(
+        app,
+        "Retry Saving Answer",
+    ).click().run()
+
+    assert_no_exceptions(app)
+
+    assert not app.session_state["quiz_history_save_failed"]
+
+    session = practice_session_service.get_practice_session(
+        session_id
+    )
+
+    assert session["answered"] == 1
+    assert session["correct"] == 1
+
+    assert len(db_manager.get_all_quiz_records()) == 1
+
+    assert find_button(app, "Next Question") is not None
+

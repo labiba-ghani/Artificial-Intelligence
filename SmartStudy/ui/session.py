@@ -1,4 +1,4 @@
-
+﻿
 """Shared presentation state for SmartStudy's multipage interface."""
 
 from collections.abc import MutableMapping
@@ -13,6 +13,8 @@ DEFAULT_APPEARANCE = "system"
 
 QUIZ_STATE_KEYS = (
     "quiz_practice_session",
+    "quiz_database_session_id",
+    "quiz_attempt_id",
     "current_quiz",
     "quiz_result",
     "quiz_selected_answer",
@@ -210,3 +212,4 @@ def is_quiz_answer_locked(
     """Check whether the current quiz has been evaluated."""
 
     return state.get("quiz_result") is not None
+

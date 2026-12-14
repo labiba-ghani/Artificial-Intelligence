@@ -61,6 +61,12 @@ def save_session_answer(
 ):
     """Save an answer and update session status atomically."""
 
+    if type(score) is not int or score not in (0, 1):
+        raise ValueError("Invalid quiz score.")
+
+    if type(question_number) is not int or question_number <= 0:
+        raise ValueError("Invalid question number.")
+
     db_manager.initialize_database()
 
     with closing(db_manager.get_database_connection()) as connection:
@@ -77,6 +83,22 @@ def save_session_answer(
                 raise ValueError("Practice session not found.")
 
             topic, total_questions, status = session
+
+            existing = connection.execute("""
+                SELECT id, content, score
+                FROM learning_history
+                WHERE practice_session_id = ?
+                  AND question_number = ?
+                  AND quiz_mode = 'session'
+            """, (session_id, question_number)).fetchone()
+
+            if existing is not None:
+                if existing[1:] == (content, score):
+                    return existing[0]
+
+                raise ValueError(
+                    "Conflicting answer for an existing question."
+                )
 
             if status != "active":
                 raise ValueError("Practice session is not active.")
@@ -145,23 +167,54 @@ def abandon_session(session_id):
             return cursor.rowcount == 1
 
 
-def save_quick_practice_answer(topic, content, score):
-    """Persist an individual Quick Practice answer."""
+def save_quick_practice_answer(
+    topic,
+    content,
+    score,
+    attempt_id=None,
+):
+    """Persist a Quick Practice answer safely."""
+
+    if type(score) is not int or score not in (0, 1):
+        raise ValueError("Invalid quiz score.")
+
+    if attempt_id is not None:
+        if not isinstance(attempt_id, str) or not attempt_id.strip():
+            raise ValueError("Invalid attempt identifier.")
 
     db_manager.initialize_database()
 
     with closing(db_manager.get_database_connection()) as connection:
         with connection:
+            connection.execute("BEGIN IMMEDIATE")
+
+            if attempt_id is not None:
+                existing = connection.execute("""
+                    SELECT id, topic, content, score, quiz_mode
+                    FROM learning_history
+                    WHERE attempt_id = ?
+                """, (attempt_id,)).fetchone()
+
+                if existing is not None:
+                    if existing[1:] == (
+                        topic, content, score, "quick"
+                    ):
+                        return existing[0]
+
+                    raise ValueError(
+                        "Conflicting result for an existing attempt."
+                    )
+
             cursor = connection.execute("""
                 INSERT INTO learning_history (
                     interaction_type,
                     topic,
                     content,
                     score,
-                    quiz_mode
+                    quiz_mode,
+                    attempt_id
                 )
-                VALUES ('quiz', ?, ?, ?, 'quick')
-            """, (topic, content, score))
+                VALUES ('quiz', ?, ?, ?, 'quick', ?)
+            """, (topic, content, score, attempt_id))
 
             return cursor.lastrowid
-

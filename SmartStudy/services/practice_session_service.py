@@ -105,15 +105,30 @@ def end_practice_session(session_id):
     return repository.abandon_session(session_id)
 
 
-def record_quick_practice_answer(topic, content, score):
-    """Validate and save a Quick Practice result."""
+def record_quick_practice_answer(
+    topic,
+    content,
+    score,
+    attempt_id=None,
+):
+    """Validate and persist a Quick Practice result."""
 
     topic = _validate_text(topic, "Topic")
     content = _validate_text(content, "Answer content")
     score = _validate_score(score)
 
+    if attempt_id is None:
+        return repository.save_quick_practice_answer(
+            topic, content, score
+        )
+
+    attempt_id = _validate_text(
+        attempt_id, "Attempt identifier"
+    )
+
     return repository.save_quick_practice_answer(
         topic,
         content,
         score,
+        attempt_id=attempt_id,
     )

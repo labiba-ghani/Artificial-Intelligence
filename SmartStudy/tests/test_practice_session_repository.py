@@ -259,3 +259,96 @@ def test_database_integrity():
         assert connection.execute(
             "PRAGMA foreign_key_check"
         ).fetchall() == []
+
+
+def test_identical_session_answer_retry():
+    session_id = repository.create_session("AI", 5)
+
+    first = repository.save_session_answer(
+        session_id, 1, "Answer", 1
+    )
+
+    second = repository.save_session_answer(
+        session_id, 1, "Answer", 1
+    )
+
+    assert first == second
+    assert repository.get_session(session_id)["answered"] == 1
+
+
+def test_final_answer_retry_after_completion():
+    session_id = repository.create_session("AI", 5)
+
+    for number in range(1, 6):
+        record_id = repository.save_session_answer(
+            session_id, number, "Answer", 1
+        )
+
+    repeated_id = repository.save_session_answer(
+        session_id, 5, "Answer", 1
+    )
+
+    assert repeated_id == record_id
+
+    session = repository.get_session(session_id)
+
+    assert session["answered"] == 5
+    assert session["status"] == "completed"
+
+
+def test_quick_practice_retry():
+    first = repository.save_quick_practice_answer(
+        "AI", "Answer", 1, attempt_id="attempt-001"
+    )
+
+    second = repository.save_quick_practice_answer(
+        "AI", "Answer", 1, attempt_id="attempt-001"
+    )
+
+    assert first == second
+    assert len(db_manager.get_all_quiz_records()) == 1
+
+
+def test_conflicting_quick_practice_retry():
+    repository.save_quick_practice_answer(
+        "AI", "Answer", 1, attempt_id="attempt-001"
+    )
+
+    with pytest.raises(ValueError):
+        repository.save_quick_practice_answer(
+            "AI", "Different answer", 0,
+            attempt_id="attempt-001"
+        )
+
+    assert len(db_manager.get_all_quiz_records()) == 1
+
+
+def test_independent_quick_practice_attempts():
+    first = repository.save_quick_practice_answer(
+        "AI", "Answer", 1, attempt_id="attempt-001"
+    )
+
+    second = repository.save_quick_practice_answer(
+        "AI", "Answer", 1, attempt_id="attempt-002"
+    )
+
+    assert first != second
+    assert len(db_manager.get_all_quiz_records()) == 2
+
+
+@pytest.mark.parametrize("score", [-1, 2, True, None])
+def test_repository_rejects_invalid_scores(score):
+    session_id = repository.create_session("AI", 5)
+
+    with pytest.raises(ValueError):
+        repository.save_session_answer(
+            session_id, 1, "Answer", score
+        )
+
+    with pytest.raises(ValueError):
+        repository.save_quick_practice_answer(
+            "AI", "Answer", score
+        )
+
+    assert db_manager.get_all_quiz_records() == []
+
