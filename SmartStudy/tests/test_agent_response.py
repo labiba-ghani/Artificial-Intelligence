@@ -8,6 +8,25 @@ from agent.smartstudy_agent import (
 )
 
 
+
+
+# These tests exercise the AI-driven agent execution path.
+# Hybrid execution is independently covered by its own tests.
+import pytest as legacy_pytest
+from unittest.mock import patch as legacy_patch
+
+
+@legacy_pytest.fixture(autouse=True)
+def isolate_legacy_agent_execution():
+    """Prevent hybrid routing from bypassing legacy provider mocks."""
+
+    with legacy_patch(
+        "agent.smartstudy_agent.build_hybrid_plan",
+        return_value=None,
+    ):
+        yield
+
+
 class TestAgentResponse(unittest.TestCase):
 
     def setUp(self):

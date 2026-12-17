@@ -5,6 +5,10 @@
 
 import json
 
+from agent.tool_policy import validate_tool_authorization
+
+from agent.workflow_verifier import validate_workflow_dependency
+
 from tools.tool_registry import execute_agent_tool
 from tools.tool_validator import validate_tool_arguments
 
@@ -32,8 +36,10 @@ class ExecutionGuard:
     structured tool execution events.
     """
 
-    def __init__(self):
+    def __init__(self, intent=None, question=None):
 
+        self.intent = intent
+        self.question = question
         self.tool_call_count = 0
         self.cached_results = {}
         self.failed_attempts = []
@@ -118,6 +124,21 @@ class ExecutionGuard:
                 arguments
             )
 
+            # Prevent unnecessary personal learning data access.
+            validate_tool_authorization(
+                self.question,
+                self.intent,
+                name
+            )
+
+            # Verify request-specific dependencies before execution.
+            validate_workflow_dependency(
+                self.intent,
+                name,
+                validated_arguments,
+                self.cached_results
+            )
+
             # Generate a consistent request identifier.
             tool_key = (
                 name,
@@ -131,6 +152,36 @@ class ExecutionGuard:
             if tool_key in self.cached_results:
 
                 result = self.cached_results[tool_key]
+
+                log_tool_execution(
+                    tool_name=name,
+                    arguments=validated_arguments,
+                    status="CACHE_HIT",
+                    duration=get_execution_duration(start_time),
+                    result=result
+                )
+
+                return result
+
+            # Reuse information from comprehensive progress.
+            progress_key = ("get_student_progress", "{}")
+
+            overlapping_fields = {
+                "get_quiz_performance_summary": "overall_performance",
+                "get_learning_topic_assessment": "topic_assessments",
+            }
+
+            progress = self.cached_results.get(progress_key)
+            field = overlapping_fields.get(name)
+
+            if (
+                field
+                and isinstance(progress, dict)
+                and progress.get("success") is not False
+                and field in progress
+                and progress[field] is not None
+            ):
+                result = progress[field]
 
                 log_tool_execution(
                     tool_name=name,

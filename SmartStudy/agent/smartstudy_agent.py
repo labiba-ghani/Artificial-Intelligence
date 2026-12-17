@@ -13,6 +13,8 @@ from ollama import Client as OllamaClient
 
 from agent.logging_config import configure_agent_logging
 from agent.execution_guard import ExecutionGuard
+from agent.hybrid_planner import build_hybrid_plan
+from agent.hybrid_executor import execute_hybrid_plan
 from agent.agent_response import AgentResponse
 from agent.response_formatter import (
     build_verified_fallback,
@@ -253,6 +255,22 @@ def run_ollama_agent(messages, guard=None):
 # Main Agent Entry Point
 # ---------------------------------------------------------
 
+from agent.workflow_analyzer import (
+    analyze_workflow,
+    build_workflow_instruction
+)
+
+from agent.workflow_verifier import (
+    describe_missing_deliverables
+)
+
+
+from services.mixed_response_service import (
+    generate_academic_explanation,
+    combine_mixed_response
+)
+
+
 def run_agent_with_status(
     question: str,
     provider: str = "groq"
@@ -264,12 +282,35 @@ def run_agent_with_status(
     if provider not in ("groq", "ollama"):
         raise ValueError("Choose 'groq' or 'ollama'.")
 
+    intent = analyze_workflow(question)
+
+    workflow_instruction = build_workflow_instruction(intent)
+
+    system_message = dict(SYSTEM_MESSAGE)
+
+    if workflow_instruction:
+        system_message["content"] += "\n\n" + workflow_instruction
+
     messages = [
-        SYSTEM_MESSAGE,
+        system_message,
         {"role": "user", "content": question}
     ]
 
-    guard = ExecutionGuard()
+    guard = ExecutionGuard(
+        intent=intent,
+        question=question
+    )
+
+    hybrid_plan = build_hybrid_plan(question)
+
+    if hybrid_plan is not None:
+        return execute_hybrid_plan(
+            plan=hybrid_plan,
+            question=question,
+            provider=provider,
+            intent=intent,
+            guard=guard,
+        )
 
     try:
 
@@ -299,6 +340,23 @@ def run_agent_with_status(
             guard.failed_attempts
         )
 
+        missing_deliverables = describe_missing_deliverables(
+            intent,
+            guard.cached_results
+        )
+
+        if missing_deliverables:
+
+            if verified_results:
+                grounded_response += "\n\n" + missing_deliverables
+
+            else:
+                grounded_response = (
+                    "SmartStudy could not verify the requested "
+                    "personalized learning information.\n\n"
+                    + missing_deliverables
+                )
+
         answer = ensure_valid_response(
             grounded_response,
             provider
@@ -323,6 +381,42 @@ def run_agent_with_status(
                 if valid_provider_response
                 else "failed"
             )
+
+        if missing_deliverables:
+            status = "partial" if verified_results else "failed"
+
+        # Independently complete the academic portion of mixed requests.
+        if intent.is_mixed:
+
+            try:
+                academic_answer = generate_academic_explanation(
+                    question,
+                    provider=provider
+                )
+
+            except Exception:
+                academic_answer = None
+
+            if academic_answer:
+
+                answer = combine_mixed_response(
+                    academic_answer,
+                    answer
+                )
+
+                if status == "failed":
+                    status = "partial"
+
+            else:
+
+                answer += (
+                    "\n\n### Academic Explanation Unavailable"
+                    "\n\nThe academic portion could not be completed. "
+                    "Please ask the academic question separately."
+                )
+
+                if status == "success":
+                    status = "partial"
 
         return AgentResponse(
             answer=answer,
@@ -353,6 +447,14 @@ def run_agent_with_status(
 
         if limitations:
             fallback += "\n\n" + limitations
+
+        missing_deliverables = describe_missing_deliverables(
+            intent,
+            guard.cached_results
+        )
+
+        if missing_deliverables:
+            fallback += "\n\n" + missing_deliverables
 
         return AgentResponse(
             answer=fallback,
