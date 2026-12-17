@@ -3,7 +3,7 @@
 import sqlite3
 from contextlib import closing
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def migrate_database(database_path):
@@ -141,8 +141,49 @@ def migrate_database(database_path):
                 ON learning_history(attempt_id)
                 WHERE attempt_id IS NOT NULL
             """)
+                        # Phase 14A: Persistent document library
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS documents (
+                    file_id TEXT PRIMARY KEY NOT NULL
+                        CHECK (length(file_id) = 64),
 
-            connection.execute("PRAGMA user_version = 2")
+                    filename TEXT NOT NULL
+                        CHECK (length(trim(filename)) > 0),
+
+                    pdf_bytes BLOB NOT NULL,
+
+                    file_size INTEGER NOT NULL
+                        CHECK (
+                            file_size > 0
+                            AND file_size <= 104857600
+                            AND file_size = length(pdf_bytes)
+                        ),
+
+                    page_count INTEGER NOT NULL
+                        CHECK (page_count >= 0),
+
+                    chunk_count INTEGER NOT NULL
+                        CHECK (chunk_count >= 0),
+
+                    has_text INTEGER NOT NULL
+                        CHECK (has_text IN (0, 1)),
+
+                    pdf_data_json TEXT NOT NULL,
+
+                    chunks_json TEXT NOT NULL,
+
+                    created_at TEXT NOT NULL
+                        DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+
+            connection.execute("""
+                CREATE INDEX IF NOT EXISTS
+                    idx_documents_created_at
+                ON documents(created_at)
+            """)
+
+            connection.execute("PRAGMA user_version = 3")
             connection.commit()
 
         except Exception:
