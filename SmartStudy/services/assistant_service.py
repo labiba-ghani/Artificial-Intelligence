@@ -66,8 +66,11 @@ def answer_question(
 
     answer = result["answer"]
 
+    grounding_status = result.get("status")
+
     if (
-        not sources
+        grounding_status == "failed"
+        or not sources
         or not isinstance(answer, str)
         or not answer.strip()
         or answer == "No answer was generated."
@@ -89,7 +92,10 @@ def answer_question(
         provider=provider,
         status=(
             "partial"
-            if retriever.missing_queries
+            if (
+                grounding_status == "partial"
+                or retriever.missing_queries
+            )
             else "success"
         ),
         sources=sources,

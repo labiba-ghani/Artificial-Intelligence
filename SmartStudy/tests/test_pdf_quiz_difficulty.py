@@ -76,7 +76,8 @@ def test_pdf_quiz_difficulty():
                     "A primary key uniquely identifies a database record."
                 ),
                 provider="groq",
-                difficulty=difficulty
+                difficulty=difficulty,
+                topic="Primary Keys"
             )
 
             # Verify the quiz result was returned.

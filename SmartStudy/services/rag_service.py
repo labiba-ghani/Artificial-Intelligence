@@ -1,6 +1,19 @@
+import re
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
+
+def normalize_academic_notation(text: str) -> str:
+    """Preserve meaningful academic notation during retrieval."""
+
+    text = text.lower()
+
+    return re.sub(
+        r"\ba\s*\*|\ba[\s-]+star\b",
+        " astar ",
+        text,
+    )
 
 
 class DocumentRetriever:
@@ -27,13 +40,21 @@ class DocumentRetriever:
 
         # Initialize the TF-IDF vectorizer
         self.vectorizer = TfidfVectorizer(
-            stop_words="english"
+            stop_words="english",
+            preprocessor=normalize_academic_notation,
         )
 
         # Convert document chunks into TF-IDF vectors
         self.document_vectors = (
             self.vectorizer.fit_transform(texts)
         )
+
+        analyzer = self.vectorizer.build_analyzer()
+
+        self.chunk_keywords = [
+            set(analyzer(text))
+            for text in texts
+        ]
 
     # --------------------------------------------------
     # Extract Meaningful Keywords from Question
@@ -121,11 +142,7 @@ class DocumentRetriever:
             chunk = self.chunks[index]
 
             # Extract keywords from the current chunk
-            chunk_keywords = set(
-                self.vectorizer.build_analyzer()(
-                    chunk["text"]
-                )
-            )
+            chunk_keywords = self.chunk_keywords[index]
 
             # Calculate keyword coverage
             keyword_coverage = (
@@ -142,11 +159,20 @@ class DocumentRetriever:
                 "chunk_id": chunk["chunk_id"],
                 "page_number": chunk["page_number"],
                 "text": chunk["text"],
-                "score": score
+                "score": score,
+                "keyword_coverage": keyword_coverage,
+                "ranking_score": (
+                    0.75 * score
+                    + 0.25 * keyword_coverage
+                )
             })
 
-            # Stop after collecting enough valid chunks
-            if len(results) >= top_k:
-                break
+        results.sort(
+            key=lambda item: (
+                item["ranking_score"],
+                item["score"],
+            ),
+            reverse=True,
+        )
 
-        return results
+        return results[:top_k]

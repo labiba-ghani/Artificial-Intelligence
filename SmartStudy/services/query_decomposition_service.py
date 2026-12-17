@@ -1,6 +1,8 @@
-﻿"""Conservative query decomposition for document retrieval."""
+"""Conservative query decomposition for document retrieval."""
 
 import re
+
+from services.academic_query_service import expand_academic_query
 
 
 MAX_SUBQUERIES = 4
@@ -128,4 +130,24 @@ def build_query_variants(question: str) -> list[str]:
         if shortened and shortened not in variants:
             variants.append(shortened)
 
-    return variants
+    # Preserve existing normalized variants and their ordering.
+    expanded_variants = list(dict.fromkeys(variants))
+
+    seen = {
+        variant.casefold()
+        for variant in expanded_variants
+    }
+
+    # Add academic aliases after the original variants.
+    for variant in variants:
+        for expanded in expand_academic_query(variant):
+            identity = expanded.casefold()
+
+            if identity not in seen:
+                expanded_variants.append(expanded)
+                seen.add(identity)
+
+    # Never discard existing variants to accommodate aliases.
+    limit = max(24, len(set(variants)))
+
+    return expanded_variants[:limit]

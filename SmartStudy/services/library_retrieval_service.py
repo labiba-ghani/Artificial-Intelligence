@@ -1,6 +1,8 @@
-﻿"""Multi-query retrieval for SmartStudy's persistent library."""
+"""Multi-query retrieval for SmartStudy's persistent library."""
 
 import re
+
+from services.academic_query_service import extract_comparison_topics
 
 from services import document_storage_service
 from services.rag_service import DocumentRetriever
@@ -67,7 +69,9 @@ class LibraryRetriever:
     def _ranking_score(result):
         """Prefer substantive passages over navigation content."""
 
-        score = float(result["score"])
+        score = float(
+            result.get("ranking_score", result["score"])
+        )
         text = result["text"]
 
         contents_heading = re.search(
@@ -158,13 +162,20 @@ class LibraryRetriever:
         if top_k <= 0 or not question.strip():
             return []
 
-        queries = decompose_query(question)
+        comparison_topics = extract_comparison_topics(question)
+
+        queries = (
+            comparison_topics
+            if comparison_topics
+            else decompose_query(question)
+        )
 
         if self.retriever is None:
             self.missing_queries = queries
             return []
 
         grouped_results = []
+        available_queries = []
 
         for query in queries:
 
@@ -176,6 +187,7 @@ class LibraryRetriever:
 
             if results:
                 grouped_results.append(results)
+                available_queries.append(query)
             else:
                 self.missing_queries.append(query)
 
@@ -205,6 +217,50 @@ class LibraryRetriever:
                 merged.append(result)
 
                 if len(merged) >= top_k:
-                    return merged
+                    return self._finalize_results(
+                        merged,
+                        grouped_results,
+                        available_queries,
+                    )
+
+        return self._finalize_results(
+            merged,
+            grouped_results,
+            available_queries,
+        )
+
+    def _finalize_results(self, merged, groups, queries):
+        selected = {
+            (item["file_id"], item["chunk_id"])
+            for item in merged
+        }
+
+        for item in merged:
+
+            identity = (
+                item["file_id"],
+                item["chunk_id"],
+            )
+
+            item["covered_queries"] = [
+                query
+                for query, group in zip(queries, groups)
+                if any(
+                    (
+                        candidate["file_id"],
+                        candidate["chunk_id"],
+                    ) == identity
+                    for candidate in group
+                )
+            ]
+
+        for query, group in zip(queries, groups):
+            covered = any(
+                (item["file_id"], item["chunk_id"]) in selected
+                for item in group
+            )
+
+            if not covered and query not in self.missing_queries:
+                self.missing_queries.append(query)
 
         return merged
