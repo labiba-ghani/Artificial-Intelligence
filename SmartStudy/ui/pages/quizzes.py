@@ -119,11 +119,22 @@ def generate_quiz(topic: str, continuous: bool = False) -> None:
                 )
             )
 
+            generation_options = {}
+
+            if continuous:
+                session = get_session(st.session_state)
+
+                if session and session["questions"]:
+                    generation_options["previous_questions"] = list(
+                        session["questions"]
+                    )
+
             quiz = (
                 adaptive_quiz_service.generate_adaptive_quiz_from_pdf(
                     chunks=st.session_state["pdf_chunks"],
                     topic=topic,
                     provider=get_provider(st.session_state),
+                    **generation_options,
                 )
             )
 

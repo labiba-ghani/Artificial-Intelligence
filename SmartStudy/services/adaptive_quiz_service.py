@@ -1,6 +1,7 @@
 
 from services.adaptive_learning_service import get_adaptive_quiz_plans
 from services.quiz_service import generate_quiz_from_pdf
+from services.topic_normalization_service import normalize_topic
 
 
 def get_topic_quiz_difficulty(
@@ -17,21 +18,15 @@ def get_topic_quiz_difficulty(
         min_attempts=min_attempts
     )
 
-    # Normalize the requested topic for comparison.
-    normalized_topic = "".join(
-        character.lower()
-        for character in topic
-        if character.isalnum()
-    )
+    # Use the same canonical identity as learning analytics.
+    normalized_topic = normalize_topic(topic)
 
-    # Find the matching topic in learning history.
+    if normalized_topic is None:
+        raise ValueError("A valid academic topic is required.")
+
     for plan in adaptive_plans:
 
-        stored_topic = "".join(
-            character.lower()
-            for character in plan["topic"]
-            if character.isalnum()
-        )
+        stored_topic = normalize_topic(plan["topic"])
 
         if stored_topic == normalized_topic:
             return plan["difficulty"]
@@ -44,7 +39,8 @@ def generate_adaptive_quiz_from_pdf(
     chunks: list[dict],
     topic: str,
     provider: str = "groq",
-    min_attempts: int = 3
+    min_attempts: int = 3,
+    previous_questions: list[str] | None = None,
 ) -> dict:
     """
     Generate a PDF-based quiz using difficulty
@@ -63,11 +59,17 @@ def generate_adaptive_quiz_from_pdf(
     )
 
     # Generate a quiz at the selected difficulty.
+    generation_options = {}
+
+    if previous_questions:
+        generation_options["previous_questions"] = previous_questions
+
     quiz = generate_quiz_from_pdf(
         chunks=chunks,
         topic=topic,
         provider=provider,
-        difficulty=difficulty
+        difficulty=difficulty,
+        **generation_options,
     )
 
     return quiz

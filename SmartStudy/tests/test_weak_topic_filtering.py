@@ -44,8 +44,8 @@ def test_historical_question_filtering():
     topics = [assessment["topic"] for assessment in assessments]
 
     assert len(assessments) == 2
-    assert "primarykeys" in topics
-    assert "foreignkey" in topics
+    assert "primary key" in topics
+    assert "foreign key" in topics
 
     assert all("?" not in topic for topic in topics)
     assert all(len(topic.split()) <= 8 for topic in topics)

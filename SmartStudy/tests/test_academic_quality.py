@@ -1,4 +1,4 @@
-﻿"""Regression tests for Phase 14 academic quality improvements."""
+"""Regression tests for Phase 14 academic quality improvements."""
 
 import json
 from unittest.mock import patch
@@ -85,7 +85,16 @@ def test_pdf_quiz_preserves_requested_topic():
         "services.quiz_service.DocumentRetriever"
     ) as mock_retriever:
 
-        mock_retriever.return_value.search.return_value = chunks
+        mock_retriever.return_value.search.return_value = [
+            {
+                **chunk,
+                "chunk_id": index,
+                "score": 0.85,
+                "ranking_score": 0.90,
+                "keyword_coverage": 1.0,
+            }
+            for index, chunk in enumerate(chunks)
+        ]
 
         with patch(
             "services.quiz_service.generate_quiz",

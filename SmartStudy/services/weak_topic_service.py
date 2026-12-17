@@ -4,6 +4,9 @@
 # Phase 10: Adaptive Learning
 # ---------------------------------------------------------
 from database.db_manager import get_quiz_topic_performance
+from services.topic_aggregation_service import (
+    aggregate_topic_performance,
+)
 
 def detect_weak_topics(topic_performance, min_attempts=3):
     """
@@ -108,7 +111,11 @@ def get_learning_topic_assessment(min_attempts=3):
 
         valid_topics.append(record)
 
+    aggregated_topics = aggregate_topic_performance(
+        valid_topics
+    )
+
     return detect_weak_topics(
-        valid_topics,
+        aggregated_topics,
         min_attempts=min_attempts,
     )

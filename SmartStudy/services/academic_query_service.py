@@ -4,7 +4,7 @@ import re
 
 
 ACADEMIC_ALIASES = (
-    ("A* Search", "A Star Search", "A-star Search"),
+    ('A* Search', 'A Star Search', 'A-star Search', 'A*', 'A Star', 'A-Star'),
     ("BFS", "Breadth First Search", "Breadth-First Search"),
     ("DFS", "Depth First Search", "Depth-First Search"),
     (

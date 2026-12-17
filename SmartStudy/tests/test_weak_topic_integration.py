@@ -48,10 +48,10 @@ def test_weak_topic_integration():
         for record in results
     }
 
-    assert classifications["SQL Joins"] == "Weak"
-    assert classifications["Normalization"] == "Developing"
-    assert classifications["Primary Keys"] == "Strong"
-    assert classifications["Foreign Keys"] == "Insufficient Data"
+    assert classifications["sql joins"] == "Weak"
+    assert classifications["normalization"] == "Developing"
+    assert classifications["primary key"] == "Strong"
+    assert classifications["foreign key"] == "Insufficient Data"
 
     assert len(results) == 4
 

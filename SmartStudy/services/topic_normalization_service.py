@@ -5,6 +5,18 @@ import unicodedata
 
 
 TOPIC_ALIASES = {
+    "primarykey": "primary key",
+    "primarykeys": "primary key",
+    "primary-key": "primary key",
+    "primary-keys": "primary key",
+    "foreignkey": "foreign key",
+    "foreignkeys": "foreign key",
+    "foreign-key": "foreign key",
+    "foreign-keys": "foreign key",
+    "uniquekey": "unique key",
+    "uniquekeys": "unique key",
+    "unique-key": "unique key",
+    "unique-keys": "unique key",
     "primary keys": "primary key",
     "foreign keys": "foreign key",
     "unique keys": "unique key",
@@ -26,6 +38,26 @@ TOPIC_ALIASES = {
     "a star": "a* search",
     "a star search": "a* search",
     "a*": "a* search",
+    "a-star": "a* search",
+    "a-star search": "a* search",
+    "astar": "a* search",
+    "astar search": "a* search",
+    "breadthfirst search": "breadth-first search",
+    "depthfirst search": "depth-first search",
+    "ml": "machine learning",
+    "ai": "artificial intelligence",
+    "nlp": "natural language processing",
+    "svm": "support vector machine",
+    "support vector machines": "support vector machine",
+    "knn": "k-nearest neighbors",
+    "k nearest neighbors": "k-nearest neighbors",
+    "oop": "object-oriented programming",
+    "object oriented programming":
+        "object-oriented programming",
+    "sql": "structured query language",
+    "rag": "retrieval-augmented generation",
+    "retrieval augmented generation":
+        "retrieval-augmented generation",
 
     "dbms": "database management systems",
     "database management system":

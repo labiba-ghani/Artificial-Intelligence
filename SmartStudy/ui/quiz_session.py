@@ -1,7 +1,9 @@
-﻿"""Manage continuous quiz practice independently of Streamlit."""
+"""Manage continuous quiz practice independently of Streamlit."""
 
 from collections.abc import MutableMapping
 from typing import Any
+
+from services.quiz_quality_service import are_similar_questions
 
 
 SESSION_LENGTHS = (5, 10, 15, 20)
@@ -57,11 +59,14 @@ def is_duplicate_question(state, question: str) -> bool:
     if session is None:
         return False
 
-    return normalize_question(question) in session["questions"]
+    return any(
+        are_similar_questions(question, previous_question)
+        for previous_question in session["questions"]
+    )
 
 
 def register_question(state, question: str) -> bool:
-    """Register a new question without allowing exact duplicates."""
+    """Register a question without allowing detected duplicates."""
 
     session = get_session(state)
 
@@ -76,7 +81,7 @@ def register_question(state, question: str) -> bool:
 
     normalized = normalize_question(question)
 
-    if not normalized or normalized in session["questions"]:
+    if not normalized or is_duplicate_question(state, question):
         return False
 
     session["questions"].append(normalized)

@@ -135,10 +135,6 @@ class DocumentRetriever:
 
             score = float(similarities[index])
 
-            # Skip chunks below the similarity threshold
-            if score < min_score:
-                continue
-
             chunk = self.chunks[index]
 
             # Extract keywords from the current chunk
@@ -150,7 +146,20 @@ class DocumentRetriever:
                 / len(query_keywords)
             )
 
-            # Skip chunks with insufficient keyword coverage
+            # Recognize explicit A* notation even when a long
+            # academic passage dilutes cosine similarity.
+            exact_notation_match = (
+                query_keywords == {"astar"}
+                and "astar" in chunk_keywords
+                and score > 0
+            )
+
+            # Preserve the normal similarity threshold for
+            # all other academic queries.
+            if score < min_score and not exact_notation_match:
+                continue
+
+            # Require sufficient keyword coverage.
             if keyword_coverage < 0.75:
                 continue
 

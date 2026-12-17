@@ -3,10 +3,15 @@ import os
 
 from dotenv import load_dotenv
 from groq import Groq
-from ollama import chat as ollama_chat
+from ollama import Client
+
+from agent.retry_handler import GroqRetryHandler
 
 
 load_dotenv()
+
+GROQ_TIMEOUT = 60
+OLLAMA_TIMEOUT = 120
 
 
 def ask_ai(question: str, provider: str = "groq") -> str:
@@ -32,17 +37,26 @@ def ask_ai(question: str, provider: str = "groq") -> str:
         if not api_key:
             raise ValueError("GROQ_API_KEY is missing.")
 
-        client = Groq(api_key=api_key)
+        client = Groq(
+            api_key=api_key,
+            timeout=GROQ_TIMEOUT,
+            max_retries=0,
+        )
 
-        response = client.chat.completions.create(
+        retry_handler = GroqRetryHandler()
+
+        response = retry_handler.execute(
+            client.chat.completions.create,
             model="openai/gpt-oss-20b",
-            messages=messages
+            messages=messages,
         )
 
         return response.choices[0].message.content or ""
 
     elif provider == "ollama":
-        response = ollama_chat(
+        client = Client(timeout=OLLAMA_TIMEOUT)
+
+        response = client.chat(
             model="qwen2.5:3b",
             messages=messages
         )
