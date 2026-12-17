@@ -4,6 +4,10 @@ import streamlit as st
 
 from agent import smartstudy_agent
 from services import memory_service, assistant_service
+from services.conversation_context_service import (
+    collect_recent_context,
+    is_contextual_followup,
+)
 
 from ui.components.assistant_study_mode import (
     render_study_mode,
@@ -101,8 +105,16 @@ def process_question(
 
     initialize_conversation()
 
+    context = collect_recent_context(
+        st.session_state[CONVERSATION_KEY],
+        mode=mode,
+        file_ids=file_ids,
+    )
+
     entry = {
         "question": question,
+        "mode": mode,
+        "file_ids": list(file_ids or []),
         "response": None,
         "error": None,
         "history_save_failed": False,
@@ -121,11 +133,21 @@ def process_question(
             render_thinking_state()
 
             with st.spinner("SmartStudy is thinking..."):
-                if mode == "general":
+                if is_contextual_followup(question):
+                    response = assistant_service.answer_question(
+                        question=question,
+                        provider=get_provider(st.session_state),
+                        mode=mode,
+                        file_ids=file_ids,
+                        context=context,
+                    )
+
+                elif mode == "general":
                     response = smartstudy_agent.run_agent_with_status(
                         question=question,
                         provider=get_provider(st.session_state),
                     )
+
                 else:
                     response = assistant_service.answer_question(
                         question=question,

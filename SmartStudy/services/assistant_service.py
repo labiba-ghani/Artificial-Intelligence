@@ -4,6 +4,10 @@ from agent import smartstudy_agent
 from agent.agent_response import AgentResponse
 
 from services import rag_answer_service
+from services.contextual_question_service import (
+    resolve_contextual_question,
+    ContextResolutionError,
+)
 from services.library_retrieval_service import LibraryRetriever
 
 
@@ -19,6 +23,7 @@ def answer_question(
     provider="groq",
     mode="general",
     file_ids=None,
+    context=(),
 ):
     """Answer general or document-grounded academic questions."""
 
@@ -32,6 +37,21 @@ def answer_question(
         raise ValueError("Question cannot be empty.")
 
     question = question.strip()
+
+    try:
+        question = resolve_contextual_question(
+            question=question,
+            context=context,
+            provider=provider,
+        )
+
+    except ContextResolutionError as exception:
+        return AgentResponse(
+            answer=str(exception),
+            provider=provider,
+            status="failed",
+            study_mode=mode,
+        )
 
     if mode == "general":
         return smartstudy_agent.run_agent_with_status(
