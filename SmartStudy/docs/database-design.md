@@ -44,3 +44,34 @@ Unique non-null attempt identifiers and session question positions support retry
 14 December 2026: integrity `ok`, zero foreign key violations, 61 history records, five practice sessions, zero duplicate attempts. These are local development counts, not permanent totals.
 
 Back up SQLite consistently before migration. Never publish personal learning records.
+
+## Phase 14A - Persistent Document Library
+
+The SQLite database schema was upgraded to version 3.
+
+### Documents table
+
+| Column | Type | Purpose |
+|---|---|---|
+| file_id | TEXT | SHA-256 document fingerprint and primary key |
+| filename | TEXT | Display filename |
+| pdf_bytes | BLOB | Original PDF content |
+| file_size | INTEGER | Original PDF size in bytes |
+| page_count | INTEGER | Number of PDF pages |
+| chunk_count | INTEGER | Number of retrieval chunks |
+| has_text | INTEGER | Readable text availability |
+| pdf_data_json | TEXT | Extracted text and page metadata |
+| chunks_json | TEXT | Persisted retrieval chunks |
+| created_at | TEXT | Document creation timestamp |
+
+The documents table supports duplicate prevention through its
+primary key and includes an index on the creation timestamp.
+
+Existing learning history and practice session records are
+preserved during migration.
+
+Original PDF content and extracted data are stored together
+to simplify consistency and document lifecycle management.
+
+The maximum supported individual PDF size is 100 MiB.
+

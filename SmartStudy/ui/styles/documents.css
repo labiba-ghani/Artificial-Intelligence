@@ -413,3 +413,50 @@
         transition: none !important;
     }
 }
+/* Phase 14A — Persistent Bookshelf */
+
+.st-key-ss_bookshelf {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.st-key-ss_bookshelf [data-testid="stMetric"] {
+    padding: 1rem;
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    border-radius: 16px;
+    height: 100%;
+}
+
+.st-key-ss_bookshelf [data-testid="stMetricValue"] {
+    font-weight: 600;
+}
+
+.st-key-ss_bookshelf
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 16px;
+}
+
+.st-key-ss_bookshelf button {
+    border-radius: 10px;
+}
+
+.st-key-ss_bookshelf [data-testid="stText"] {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+
+    .st-key-ss_bookshelf {
+        margin-top: 1rem;
+    }
+
+    .st-key-ss_bookshelf [data-testid="stMetric"] {
+        padding: 0.75rem;
+    }
+
+    .st-key-ss_bookshelf
+    [data-testid="stMetricValue"] {
+        font-size: 1.35rem;
+    }
+}

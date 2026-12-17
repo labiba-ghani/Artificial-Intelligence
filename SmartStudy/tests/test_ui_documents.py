@@ -10,6 +10,11 @@ import pytest
 from ui.components import documents
 from ui.pages import documents as page
 
+import sqlite3
+
+from database import db_manager
+from database.migrations import migrate_database
+
 
 @pytest.fixture
 def state():
@@ -112,22 +117,61 @@ def test_duplicate_document_is_not_reprocessed(
     uploaded_file,
     pdf_data,
 ):
+    """Verify that an active saved document is not reprocessed."""
 
-    state.update({
-        "pdf_file_id": hashlib.sha256(
-            uploaded_file.getvalue()
-        ).hexdigest(),
-        "pdf_data": pdf_data,
-    })
+    pdf_bytes = uploaded_file.getvalue()
 
+    file_id = hashlib.sha256(pdf_bytes).hexdigest()
+
+    # Save the document in the isolated test database.
     with patch.object(
         page.pdf_service,
         "extract_pdf_text",
-    ) as extract:
+        return_value=pdf_data,
+    ):
+        result = page.document_storage_service.upload_document(
+            filename=uploaded_file.name,
+            pdf_bytes=pdf_bytes,
+        )
 
+    assert result["created"] is True
+
+    assert page.document_storage_service.document_exists(
+        file_id
+    )
+
+    # Simulate the document already being active.
+    state.update({
+        "pdf_file_id": file_id,
+        "pdf_data": pdf_data,
+    })
+
+    previous_state = state.copy()
+
+    # Uploading the same active document must not
+    # trigger extraction or retriever reconstruction.
+    with (
+        patch.object(
+            page.pdf_service,
+            "extract_pdf_text",
+        ) as extract,
+        patch.object(
+            page.rag_service,
+            "DocumentRetriever",
+        ) as retriever,
+    ):
         page.process_document(uploaded_file)
 
         extract.assert_not_called()
+        retriever.assert_not_called()
+
+    assert state == previous_state
+
+    assert (
+        page.document_storage_service
+        .get_library_statistics()["total_documents"]
+        == 1
+    )
 
 
 def test_scanned_document_does_not_create_retriever(
@@ -518,3 +562,25 @@ def test_rerun_does_not_duplicate_history(
         answer.assert_not_called()
         memory.assert_not_called()
         render_answer.assert_called_once()
+
+@pytest.fixture(autouse=True)
+def isolated_document_database(tmp_path, monkeypatch):
+    """Isolate document UI tests from the real library."""
+
+    database_path = tmp_path / "test_ui_documents.db"
+
+    migrate_database(database_path)
+
+    monkeypatch.setattr(
+        db_manager,
+        "initialize_database",
+        lambda: migrate_database(database_path),
+    )
+
+    monkeypatch.setattr(
+        db_manager,
+        "get_database_connection",
+        lambda: sqlite3.connect(database_path),
+    )
+
+    return database_path

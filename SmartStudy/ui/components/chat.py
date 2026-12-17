@@ -204,6 +204,58 @@ def render_agent_response(
             unsafe_allow_html=False,
         )
 
+        study_mode = getattr(
+            response,
+            "study_mode",
+            "general",
+        )
+
+        sources = getattr(response, "sources", ())
+
+        if study_mode != "general":
+
+            st.caption(
+                "Study mode: "
+                + (
+                    "Active Book"
+                    if study_mode == "active_book"
+                    else "Bookshelf"
+                )
+            )
+
+        if sources:
+
+            with st.expander(
+                f"Retrieved Sources ({len(sources)})"
+            ):
+
+                for index, source in enumerate(
+                    sources, 1
+                ):
+
+                    st.text(
+                        f"Source {index}: "
+                        f"{source.get('filename', 'Active document')}"
+                    )
+
+                    st.caption(
+                        f"PDF page {source['page_number']} | "
+                        f"Chunk {source['chunk_id']}"
+                    )
+
+                    st.caption(
+                        "Retrieval similarity: "
+                        f"{source['score']:.1%}"
+                    )
+
+                    if index < len(sources):
+                        st.divider()
+
+                st.caption(
+                    "These passages were retrieved as supporting "
+                    "context. Similarity is not an accuracy score."
+                )
+
 
 def render_composer() -> tuple[str, bool]:
     """Support keyboard and button-based chat submission."""

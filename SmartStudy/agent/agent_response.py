@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+﻿from dataclasses import dataclass
 from typing import Literal
 
 
@@ -12,6 +12,8 @@ class AgentResponse:
     answer: str
     provider: str
     status: AgentStatus
+    sources: tuple[dict, ...] = ()
+    study_mode: str = "general"
 
     @property
     def can_save_history(self) -> bool:

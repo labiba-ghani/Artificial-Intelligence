@@ -56,6 +56,12 @@ def generate_document_id(pdf_bytes):
     return hashlib.sha256(pdf_bytes).hexdigest()
 
 
+def document_exists(file_id):
+    """Check whether a book is saved in the library."""
+
+    return document_repository.document_exists(file_id)
+
+
 def upload_document(filename, pdf_bytes):
     """Process and persist a PDF, avoiding duplicate uploads."""
 
@@ -64,7 +70,7 @@ def upload_document(filename, pdf_bytes):
 
     file_id = generate_document_id(pdf_bytes)
 
-    if document_repository.document_exists(file_id):
+    if document_exists(file_id):
         return {
             "file_id": file_id,
             "created": False,

@@ -32,3 +32,26 @@ flowchart LR
 
 ## Proposed benchmark targets (not achieved results)
 Factual accuracy, topic relevance, tool selection and grounding: at least 95%; quiz answer correctness: 100% on the defined benchmark; multi-step workflow success: at least 90%; critical deterministic regressions: 100% passing. Use defined cases, expected results, consistent scoring and failure analysis. No benchmark guarantees universal correctness.
+
+## Phase 14A - Persistent Document Library
+
+Status: Implementation and verification completed.
+
+- [x] Persistent PDF storage and database migration
+- [x] Document repository and storage services
+- [x] Duplicate detection and library management
+- [x] Persistent bookshelf interface
+- [x] Active book assistant integration
+- [x] Multi-book assistant integration
+- [x] Query decomposition and retrieval improvements
+- [x] Source attribution and partial-answer handling
+- [x] Existing quiz workflow integration
+- [x] Automated regression testing
+- [x] Manual academic question testing
+- [x] Application restart and persistence verification
+
+Next milestone:
+
+Phase 14 - AI Intelligence, Accuracy, Reliability and
+Evaluation Readiness.
+

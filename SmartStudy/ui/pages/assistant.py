@@ -3,7 +3,11 @@
 import streamlit as st
 
 from agent import smartstudy_agent
-from services import memory_service
+from services import memory_service, assistant_service
+
+from ui.components.assistant_study_mode import (
+    render_study_mode,
+)
 
 from ui.components.chat import (
     render_agent_response,
@@ -82,7 +86,11 @@ def confirm_clear_chat() -> None:
     clear_assistant_state(st.session_state)
 
 
-def process_question(question: str) -> None:
+def process_question(
+    question: str,
+    mode: str = "general",
+    file_ids=None,
+) -> None:
     """Process one question and append its result."""
 
     question = question.strip()
@@ -113,10 +121,18 @@ def process_question(question: str) -> None:
             render_thinking_state()
 
             with st.spinner("SmartStudy is thinking..."):
-                response = smartstudy_agent.run_agent_with_status(
-                    question=question,
-                    provider=get_provider(st.session_state),
-                )
+                if mode == "general":
+                    response = smartstudy_agent.run_agent_with_status(
+                        question=question,
+                        provider=get_provider(st.session_state),
+                    )
+                else:
+                    response = assistant_service.answer_question(
+                        question=question,
+                        provider=get_provider(st.session_state),
+                        mode=mode,
+                        file_ids=file_ids,
+                    )
 
         entry["response"] = response
 
@@ -133,7 +149,11 @@ def process_question(question: str) -> None:
         if response.can_save_history:
             try:
                 memory_service.record_learning_activity(
-                    interaction_type="general_question",
+                    interaction_type=(
+                        "general_question"
+                        if mode == "general"
+                        else "document_question"
+                    ),
                     topic=question,
                     content=response.answer,
                 )
@@ -264,7 +284,12 @@ def render() -> None:
             get_provider(st.session_state)
         )
 
-        if not st.session_state[CONVERSATION_KEY]:
+        mode, file_ids = render_study_mode()
+
+        if (
+            mode == "general"
+            and not st.session_state[CONVERSATION_KEY]
+        ):
             render_suggested_prompts(select_prompt)
 
         if revision_request is not None:
@@ -280,7 +305,16 @@ def render() -> None:
 
         if submitted:
             with conversation:
-                process_question(question)
+                if mode != "general" and not file_ids:
+                    st.warning(
+                        "Please select a saved book first."
+                    )
+                else:
+                    process_question(
+                        question,
+                        mode=mode,
+                        file_ids=file_ids,
+                    )
 
         with controls:
             render_chat_controls()

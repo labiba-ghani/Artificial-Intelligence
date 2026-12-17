@@ -42,3 +42,49 @@ Retrieval is lexical, not neural embedding search. Source display does not prove
 
 ## State and security
 Visible conversation, active document, quiz and planner state are session-based. SQLite stores eligible interactions and practice metadata. Credentials are environment-based; tool validation, parameterized database access, retry safeguards and configurable topic logging reduce risk. These controls are not an independent security audit.
+
+## Phase 14A - Persistent Document Library
+
+The document library follows the existing separation of concerns.
+
+### Database layer
+
+- database/document_repository.py
+- database/migrations.py
+
+Responsible for persistent PDF storage, metadata, extracted text,
+retrieval chunks and document management operations.
+
+### Service layer
+
+- services/document_storage_service.py
+- services/library_retrieval_service.py
+- services/query_decomposition_service.py
+- services/assistant_service.py
+- services/rag_service.py
+- services/rag_answer_service.py
+
+The retrieval workflow combines selected document chunks into a
+shared TF-IDF index. Query decomposition and normalized query
+variants improve retrieval for multi-topic academic questions.
+
+Round-robin result merging distributes retrieved evidence across
+supported question topics.
+
+The answer-generation service receives retrieved passages and
+source metadata, including document names and page numbers.
+
+### Presentation layer
+
+- ui/components/bookshelf.py
+- ui/components/assistant_study_mode.py
+- ui/components/chat.py
+- ui/pages/documents.py
+- ui/pages/assistant.py
+- ui/styles/documents.css
+
+The existing Cozy Morning and Midnight Library themes are preserved.
+
+Closing an active book clears temporary document state without
+deleting its persistent library record.
+

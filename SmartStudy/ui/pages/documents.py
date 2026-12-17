@@ -37,6 +37,10 @@ from ui.quiz_persistence import prepare_quiz_reset
 
 from ui.theme import load_stylesheet
 
+from services import document_storage_service
+
+from ui.components.bookshelf import render_bookshelf
+
 
 def remove_document() -> None:
     """Remove the active document and dependent learning state."""
@@ -57,50 +61,199 @@ def remove_document() -> None:
         st.session_state.get("document_upload_generation", 0) + 1
     )
 
+def activate_saved_document(file_id) -> bool:
+    """Restore a saved book into the shared learning state."""
+
+    if is_same_document(st.session_state, file_id):
+        return True
+
+    document = document_storage_service.load_document(
+        file_id
+    )
+
+    if not prepare_quiz_reset(st.session_state):
+
+        st.warning(
+            "Unable to switch books. "
+            "Save any pending quiz answer first."
+        )
+
+        return False
+
+    store_document(
+        st.session_state,
+        file_id=document["file_id"],
+        filename=document["filename"],
+        pdf_data=document["pdf_data"],
+        chunks=document["chunks"],
+        retriever=document["retriever"],
+    )
+
+    st.session_state.pop("document_question", None)
+
+    return True
+
+
+def open_saved_document(file_id) -> None:
+    """Open a book selected from the bookshelf."""
+
+    try:
+
+        with st.spinner("Opening your book..."):
+
+            if not activate_saved_document(file_id):
+                return
+
+    except Exception:
+
+        st.error("Unable to open the selected book.")
+        return
+
+    st.rerun()
+
+
+def rename_saved_document(file_id, filename) -> None:
+    """Rename a saved book and synchronize active state."""
+
+    try:
+
+        filename = (
+            document_storage_service.validate_filename(
+                filename
+            )
+        )
+
+        renamed = document_storage_service.rename_document(
+            file_id,
+            filename,
+        )
+
+        if not renamed:
+            st.warning("This book is no longer available.")
+            return
+
+        if st.session_state.get("pdf_file_id") == file_id:
+
+            st.session_state["pdf_filename"] = filename
+
+    except ValueError as exc:
+
+        st.warning(str(exc))
+        return
+
+    except Exception:
+
+        st.error("Unable to rename the book.")
+        return
+
+    st.rerun()
+
+
+def delete_saved_document(file_id) -> None:
+    """Delete a saved book while protecting quiz progress."""
+
+    active = (
+        st.session_state.get("pdf_file_id") == file_id
+    )
+
+    if active:
+
+        if not prepare_quiz_reset(st.session_state):
+
+            st.warning(
+                "Unable to delete this book. "
+                "Save any pending quiz answer first."
+            )
+
+            return
+
+    try:
+
+        deleted = document_storage_service.delete_document(
+            file_id
+        )
+
+    except Exception:
+
+        st.error("Unable to delete the saved book.")
+        return
+
+    if not deleted:
+
+        st.warning("This book is no longer available.")
+
+    if active:
+
+        clear_document_state(st.session_state)
+
+        st.session_state.pop(
+            "document_question", None
+        )
+
+    if (
+        st.session_state.get("bookshelf_download_id")
+        == file_id
+    ):
+        st.session_state.pop(
+            "bookshelf_download_id", None
+        )
+
+    st.session_state["document_upload_generation"] = (
+        st.session_state.get(
+            "document_upload_generation", 0
+        ) + 1
+    )
+
+    st.rerun()
 
 def process_document(uploaded_file) -> None:
-    """Process an uploaded PDF using existing services."""
+    """Persist an uploaded PDF and activate it."""
 
     pdf_bytes = uploaded_file.getvalue()
 
-    file_id = hashlib.sha256(pdf_bytes).hexdigest()
+    file_id = document_storage_service.generate_document_id(
+        pdf_bytes
+    )
 
-    if is_same_document(st.session_state, file_id):
+    if (
+        is_same_document(st.session_state, file_id)
+        and document_storage_service.document_exists(file_id)
+    ):
         return
 
     with st.spinner("Preparing your lecture notes..."):
 
-        pdf_data = pdf_service.extract_pdf_text(pdf_bytes)
-
-        if pdf_data["has_text"]:
-
-            chunks = text_service.create_text_chunks(
-                pdf_data["pages"]
-            )
-
-            retriever = rag_service.DocumentRetriever(chunks)
-
-        else:
-            chunks = []
-            retriever = None
-
-        if not prepare_quiz_reset(st.session_state):
-            st.warning(
-                "Unable to replace the document. "
-                "Save any pending quiz answer first "
-                "or try again."
-            )
-            return
-
-        store_document(
-            st.session_state,
-            file_id=file_id,
+        result = document_storage_service.upload_document(
             filename=uploaded_file.name,
-            pdf_data=pdf_data,
-            chunks=chunks,
-            retriever=retriever,
+            pdf_bytes=pdf_bytes,
         )
 
+        activated = activate_saved_document(
+            result["file_id"]
+        )
+
+        if not activated:
+            st.info(
+                "Your book has been saved to the bookshelf."
+            )
+
+        elif result["created"]:
+            st.success(
+                "Book saved to your bookshelf."
+            )
+
+        else:
+            st.info(
+                "This book is already in your bookshelf."
+            )
+
+    st.session_state["document_upload_generation"] = (
+        st.session_state.get(
+            "document_upload_generation", 0
+        ) + 1
+    )
+
+    st.rerun()
 
 def render_document_information() -> None:
     """Display the active document and extracted content."""
@@ -176,9 +329,9 @@ def render_document_information() -> None:
         with right:
 
             st.button(
-                "Remove Active Document",
+                "Close Book",
                 on_click=remove_document,
-                icon=":material/delete:",
+                icon=":material/close:",
                 width="stretch",
             )
 
@@ -380,6 +533,7 @@ def render() -> None:
                 "PDF documents only · Maximum file size: 100 MB"
             )
 
+        # Process newly uploaded documents.
         if uploaded_file is not None:
 
             try:
@@ -400,14 +554,26 @@ def render() -> None:
                         "remains available."
                     )
 
+        # Always display the persistent bookshelf.
+        render_bookshelf(
+            on_open=open_saved_document,
+            on_delete=delete_saved_document,
+            on_rename=rename_saved_document,
+        )
+
+        st.divider()
+
+        # Display the empty state when no book is open.
         if not has_active_document(st.session_state):
 
             render_document_empty_state()
 
             return
 
+        # Display the currently active book.
         render_document_information()
 
+        # Enable document-based questions.
         if has_searchable_document(st.session_state):
 
             render_document_questions()

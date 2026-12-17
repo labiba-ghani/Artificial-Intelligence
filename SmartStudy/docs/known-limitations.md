@@ -17,3 +17,28 @@
 | Security | Prompt injection, privacy boundaries and adversarial evaluation remain open. |
 
 Phase 13 completes the UI transformation, not full AI evaluation readiness. Do not conceal these issues or weaken safeguards to suppress warnings.
+
+## Phase 14A - Persistent Document Library
+
+The following limitations remain relevant to future evaluation:
+
+- TF-IDF retrieval depends on lexical similarity.
+- Rule-based query decomposition may not handle every complex question.
+- Retrieval failure does not prove that information is absent
+  from an entire textbook.
+- Retrieved sources do not guarantee factual correctness of
+  every generated statement.
+- AI-generated citation formatting may be inconsistent.
+- Complex academic explanations require factual evaluation.
+- Large document libraries may increase SQLite storage usage
+  and retrieval-index construction time.
+- Image-only PDFs require future OCR support.
+- Local SQLite persistence does not provide cross-device
+  synchronization or cloud backup.
+- Previously generated learning history may remain after
+  deleting its original source document.
+
+Future Phase 14 work will evaluate retrieval quality, factual
+accuracy, uncertainty handling, citation reliability and
+student-friendly feedback.
+

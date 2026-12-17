@@ -25,3 +25,44 @@ Coverage commands are optional; no new coverage percentage was measured at this 
 Tests cover agent orchestration, tools, retrieval, quiz scoring, adaptive learning, persistence, migrations, analytics, recommendations, planning, session state and UI integration. Browser checks included light/dark themes, mobile navigation, chat, math formatting, prompt prefilling and quiz confirmation.
 
 Regression success is not proof of factual AI correctness. Phase 14 will use defined benchmarks and explicit scoring criteria.
+
+## Phase 14A - Persistent Document Library
+
+### Automated regression results
+
+| Metric | Result |
+|---|---|
+| Tests passed | 1171 |
+| Subtests passed | 95 |
+| Reported failures | 0 |
+| Execution time | 192.51 seconds |
+
+### Manual verification
+
+- Persistent storage across application restarts.
+- Opening previously saved books without uploading again.
+- Active book question answering.
+- Multi-book retrieval and question answering.
+- Multi-topic query decomposition.
+- Source document and page attribution.
+- Unsupported-topic rejection.
+- Partial answers for partially supported questions.
+- Rejection of a tested fake-citation request.
+- Quiz generation from reopened books.
+- Closing books without deleting persistent records.
+- Preservation of existing learning history.
+- Compatibility with light and dark themes.
+
+The live multi-book evaluation used a MySQL handbook and
+an artificial intelligence textbook.
+
+The assistant successfully retrieved evidence from both books
+when answering a combined MySQL and constraint satisfaction
+problem question.
+
+All seven final restart verification checks passed.
+
+Passing regression tests does not establish universal factual
+accuracy or complete hallucination prevention. Further
+evaluation is planned in Phase 14.
+

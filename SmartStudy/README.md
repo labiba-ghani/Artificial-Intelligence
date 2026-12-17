@@ -35,3 +35,23 @@ Python, Streamlit 1.65.0, SQLite, Groq, Ollama, PyMuPDF, scikit-learn TF-IDF, pa
 
 ## Testing
 Run `python -m pip install -r requirements-dev.txt` and `python -m pytest tests/ -q`. See the testing document for the verified results and limitations. Phase 14 remains planned.
+
+## Phase 14A - Persistent Document Library
+
+SmartStudy supports a persistent personal bookshelf that retains
+uploaded PDF textbooks across application restarts.
+
+Features include:
+
+- Persistent PDF storage using SQLite.
+- SHA-256 duplicate detection.
+- Book search, opening, renaming, downloading and deletion.
+- Restoration of extracted text and retrieval chunks.
+- General AI Assistant, Study Active Book and Search My Bookshelf modes.
+- Multi-book retrieval with query decomposition.
+- Document-grounded answers with source and page attribution.
+- Partial answers when only some requested topics are supported.
+- Quiz generation from reopened saved books.
+
+Verification: 1,171 automated tests and 95 subtests passed.
+
