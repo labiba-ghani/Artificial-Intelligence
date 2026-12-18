@@ -75,6 +75,7 @@ def validate_document_response(
     provider,
     mode,
     missing_queries=(),
+    allowed_file_ids=None,
 ):
     """Validate a document-grounded response before UI delivery."""
 
@@ -125,6 +126,22 @@ def validate_document_response(
             "SmartStudy received invalid document citations. "
             "Please try again.",
         )
+
+    # Prevent citations outside the selected document scope.
+    if allowed_file_ids is not None:
+
+        allowed_ids = frozenset(allowed_file_ids)
+
+        if not allowed_ids or any(
+            source["file_id"] not in allowed_ids
+            for source in raw_sources
+        ):
+            return failed_response(
+                provider,
+                mode,
+                "SmartStudy received citations outside "
+                "the selected study materials. Please try again.",
+            )
 
     return AgentResponse(
         answer=answer.strip(),

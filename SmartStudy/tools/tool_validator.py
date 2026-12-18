@@ -3,7 +3,12 @@
 # Phase 12: Advanced Agentic AI Workflows
 # ---------------------------------------------------------
 
+import unicodedata
+
 from tools.tool_schemas import TOOL_SCHEMAS
+
+
+MAX_TOOL_STRING_LENGTH = 200
 
 
 # Map each tool name to its parameter schema.
@@ -26,9 +31,12 @@ def validate_tool_arguments(name, arguments=None):
         or if a parameter schema type is unsupported.
     """
 
-    # Validate the tool name.
-    if name not in TOOL_PARAMETER_SCHEMAS:
-        raise ValueError(f"Unknown tool: {name}")
+    # Reject malformed or unregistered tool names.
+    if (
+        not isinstance(name, str)
+        or name not in TOOL_PARAMETER_SCHEMAS
+    ):
+        raise ValueError("Unknown tool.")
 
     # Normalize missing arguments.
     if arguments is None:
@@ -78,6 +86,24 @@ def validate_tool_arguments(name, arguments=None):
             if not value.strip():
                 raise ValueError(
                     f"{parameter} cannot be empty."
+                )
+
+            maximum_length = rules.get(
+                "maxLength",
+                MAX_TOOL_STRING_LENGTH,
+            )
+
+            if len(value) > maximum_length:
+                raise ValueError(
+                    f"{parameter} exceeds the maximum allowed length."
+                )
+
+            if any(
+                unicodedata.category(character) in ("Cc", "Cf", "Cs")
+                for character in value
+            ):
+                raise ValueError(
+                    f"{parameter} contains unsupported control characters."
                 )
 
         # Validate integer arguments.

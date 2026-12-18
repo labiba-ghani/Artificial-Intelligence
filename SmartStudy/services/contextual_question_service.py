@@ -7,6 +7,11 @@ from agent.error_handler import handle_provider_exception
 
 from services.ai_provider import ask_ai
 
+from services.context_authorization_service import (
+    validate_contextual_authorization,
+    ContextAuthorizationError,
+)
+
 from services.numerical_context_service import (
     resolve_numerical_followup,
 )
@@ -120,6 +125,22 @@ def resolve_simple_followup(question, context):
 
 
 
+def authorize_resolved_question(original, resolved):
+    """Convert authorization failures into safe contextual errors."""
+
+    try:
+        return validate_contextual_authorization(
+            original,
+            resolved,
+        )
+
+    except ContextAuthorizationError as exception:
+        raise ContextResolutionError(
+            "Please explicitly specify which personal learning "
+            "information you want to access."
+        ) from exception
+
+
 def resolve_contextual_question(
     question: str,
     context: tuple[ConversationTurn, ...] = (),
@@ -148,7 +169,10 @@ def resolve_contextual_question(
     )
 
     if numerical_question is not None:
-        return numerical_question
+        return authorize_resolved_question(
+            question,
+            numerical_question,
+        )
 
     deterministic_question = resolve_simple_followup(
         question,
@@ -156,7 +180,10 @@ def resolve_contextual_question(
     )
 
     if deterministic_question is not None:
-        return deterministic_question
+        return authorize_resolved_question(
+            question,
+            deterministic_question,
+        )
 
     history = [
         {
@@ -248,7 +275,13 @@ CONVERSATION DATA:
         ):
             raise ValueError("Incomplete contextual resolution.")
 
-        return resolved
+        return authorize_resolved_question(
+            question,
+            resolved,
+        )
+
+    except ContextResolutionError:
+        raise
 
     except Exception as exception:
         raise ContextResolutionError(

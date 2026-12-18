@@ -18,3 +18,20 @@ htmlcov/
 coverage.xml
 coverage.json
 coverage.lcov
+
+# Additional credentials and private data protection
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.pem
+*.key
+*.p12
+*.pfx

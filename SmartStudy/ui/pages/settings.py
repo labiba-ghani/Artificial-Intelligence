@@ -70,6 +70,28 @@ def render_provider_settings() -> None:
             f"Selected AI provider: {provider.capitalize()}"
         )
 
+        if provider == "groq":
+            st.info(
+                "Groq is a cloud AI provider. Depending on your "
+                "request, questions, relevant conversation context, "
+                "retrieved document passages and learning statistics "
+                "may be transmitted to Groq. Avoid submitting "
+                "confidential or sensitive information."
+            )
+
+        else:
+            st.info(
+                "Ollama processes AI requests through your configured "
+                "Ollama server. When using a local server and local "
+                "model, AI inference runs on your device. Remote "
+                "Ollama configurations may transmit data elsewhere."
+            )
+
+        st.caption(
+            "SmartStudy does not automatically switch AI providers. "
+            "Your selected provider applies to future AI requests."
+        )
+
         st.caption(
             "Selection does not verify provider connectivity. "
             "Changes apply to future AI requests without "

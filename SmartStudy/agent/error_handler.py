@@ -19,7 +19,7 @@ def create_tool_error(tool_name, message, error_type="tool_error"):
 
     return {
         "success": False,
-        "tool": tool_name,
+        "tool": sanitize_tool_name(tool_name),
         "error_type": error_type,
         "error": message
     }
@@ -35,7 +35,7 @@ def handle_tool_exception(tool_name, exception):
 
         return create_tool_error(
             tool_name=tool_name,
-            message=str(exception),
+            message="The requested tool failed validation.",
             error_type="validation_error"
         )
 

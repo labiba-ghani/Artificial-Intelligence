@@ -65,7 +65,7 @@ class TestErrorHandler(unittest.TestCase):
         )
         self.assertEqual(
             result["error"],
-            "Missing topic."
+            "The requested tool failed validation."
         )
 
     def test_unexpected_tool_exception(self):
@@ -159,9 +159,9 @@ class TestErrorHandler(unittest.TestCase):
                 )
 
             self.assertIn("Ollama", result)
-            self.assertIn("running", result)
-            self.assertIn("required AI model is installed", result)
-            self.assertIn("Groq as an alternative", result)
+            self.assertIn("too long to respond", result)
+            self.assertIn("shorter request", result)
+            self.assertIn("select Groq", result)
 
     def test_unknown_provider_fallback(self):
         with self.assertLogs(

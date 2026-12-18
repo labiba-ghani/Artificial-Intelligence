@@ -88,3 +88,20 @@ def validate_tool_authorization(question, intent, name):
             "Learning tools are unnecessary "
             "for this academic request."
         )
+
+    # Ambiguous requests must not automatically grant
+    # access to private learning records.
+    if name in PERSONAL_TOOLS:
+
+        text = normalize_request(question)
+
+        explicitly_personal = bool(
+            re.search(PERSONAL_REQUEST_PATTERN, text)
+        )
+
+        if not intent.requires_tools and not explicitly_personal:
+
+            raise ValueError(
+                "Personal learning-data access requires "
+                "an explicit personalized request."
+            )

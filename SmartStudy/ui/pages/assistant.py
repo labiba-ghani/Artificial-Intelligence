@@ -4,6 +4,10 @@ import streamlit as st
 
 from agent import smartstudy_agent
 from services import memory_service, assistant_service
+
+from services.response_validation_service import (
+    validate_general_response,
+)
 from services.conversation_context_service import (
     collect_recent_context,
     is_contextual_followup,
@@ -143,9 +147,16 @@ def process_question(
                     )
 
                 elif mode == "general":
+                    provider = get_provider(st.session_state)
+
                     response = smartstudy_agent.run_agent_with_status(
                         question=question,
-                        provider=get_provider(st.session_state),
+                        provider=provider,
+                    )
+
+                    response = validate_general_response(
+                        response,
+                        provider,
                     )
 
                 else:

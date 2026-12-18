@@ -134,6 +134,7 @@ def answer_question(
             provider=provider,
             mode=mode,
             missing_queries=retriever.missing_queries,
+            allowed_file_ids=selected_ids,
         )
 
     except Exception as exception:
