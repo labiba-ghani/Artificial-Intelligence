@@ -50,21 +50,57 @@ def format_student_progress(result):
 
 
 def format_recommendations(result):
-    """Format verified revision recommendations."""
+    """Format evidence-aware revision recommendations."""
 
-    lines = ["### Personalized Revision Recommendations", ""]
+    lines = [
+        "### Personalized Revision Recommendations",
+        "",
+    ]
 
     if not result:
-        lines.append("No personalized recommendations are available.")
+        lines.append(
+            "No personalized recommendations are available. "
+            "Complete initial practice questions to build "
+            "your learning profile."
+        )
 
     for item in result:
+
         lines.extend([
             f"**{item['topic'].title()}**",
             f"- Priority: {item['priority']}",
             f"- Accuracy: {item['accuracy']:.2f}%",
-            f"- Recommendation: {item['recommendation']}",
-            ""
         ])
+
+        if "attempted" in item:
+            lines.append(
+                f"- Evidence: {item['correct']} correct "
+                f"out of {item['attempted']} attempts"
+            )
+
+        if item.get("sufficient_data") is False:
+            lines.append(
+                "- Assessment: Insufficient data for "
+                "a reliable performance classification"
+            )
+
+        if item.get("reason"):
+            lines.append(
+                f"- Reason: {item['reason']}"
+            )
+
+        lines.append(
+            f"- Recommendation: {item['recommendation']}"
+        )
+
+        if item.get("activities"):
+
+            lines.append("- Suggested activities:")
+
+            for activity in item["activities"]:
+                lines.append(f"  - {activity}")
+
+        lines.append("")
 
     return "\n".join(lines)
 

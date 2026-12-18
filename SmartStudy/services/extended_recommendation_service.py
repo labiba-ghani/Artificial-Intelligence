@@ -1,20 +1,14 @@
-﻿"""Evidence-aware learning recommendations for the Learning Compass."""
+"""Evidence-aware learning recommendations for the Learning Compass."""
 
 from collections import defaultdict
 
 from database import analytics_repository
 from services.topic_normalization_service import normalize_topic
-from services.recommendation_service import generate_topic_recommendations
-
-
-MINIMUM_ATTEMPTS = 3
-
-PRIORITY_ORDER = {
-    "High": 0,
-    "Medium": 1,
-    "Low": 2,
-    "Limited Data": 3,
-}
+from services.recommendation_service import (
+    generate_topic_recommendations,
+    MINIMUM_ATTEMPTS,
+    PRIORITY_ORDER,
+)
 
 
 def aggregate_topic_performance(records):
@@ -54,132 +48,14 @@ def build_recommendations(
     records,
     min_attempts=MINIMUM_ATTEMPTS,
 ):
-    """Generate recommendations with explicit evidence limitations."""
-
-    if type(min_attempts) is not int or min_attempts < 1:
-        raise ValueError(
-            "Minimum attempts must be a positive integer."
-        )
+    """Use the shared evidence-aware recommendation algorithm."""
 
     performance = aggregate_topic_performance(records)
 
-    base_recommendations = generate_topic_recommendations(
-        performance
+    return generate_topic_recommendations(
+        performance,
+        min_attempts=min_attempts,
     )
-
-    performance_by_topic = {
-        item["topic"]: item
-        for item in performance
-    }
-
-    recommendations = []
-
-    for recommendation in base_recommendations:
-
-        topic = recommendation["topic"]
-
-        statistics = performance_by_topic[topic]
-
-        attempted = statistics["total_quizzes"]
-        correct = statistics["correct_answers"]
-        incorrect = attempted - correct
-
-        accuracy = recommendation["accuracy"]
-        priority = recommendation["priority"]
-
-        sufficient_data = attempted >= min_attempts
-
-        if not sufficient_data:
-
-            priority = "Limited Data"
-
-            remaining = min_attempts - attempted
-
-            message = (
-                f"Complete {remaining} more practice "
-                f"{'question' if remaining == 1 else 'questions'} "
-                f"on {topic} before drawing conclusions "
-                "about your performance."
-            )
-
-            reason = (
-                "There are too few recorded answers "
-                "to assign a revision priority."
-            )
-
-            activities = [
-                "Review the basic concepts.",
-                "Complete additional practice questions.",
-                "Check your progress after more attempts.",
-            ]
-
-        elif priority == "High":
-
-            message = recommendation["recommendation"]
-
-            reason = (
-                "Your observed accuracy is below 50%. "
-                "This topic may benefit from focused revision."
-            )
-
-            activities = [
-                "Revisit the core concepts.",
-                "Ask the AI Assistant for worked examples.",
-                "Practise and review incorrect answers.",
-            ]
-
-        elif priority == "Medium":
-
-            message = recommendation["recommendation"]
-
-            reason = (
-                "Your observed accuracy is between "
-                "50% and below 80%."
-            )
-
-            activities = [
-                "Review concepts you found difficult.",
-                "Practise additional questions.",
-                "Explain the topic in your own words.",
-            ]
-
-        else:
-
-            message = recommendation["recommendation"]
-
-            reason = (
-                "Your observed accuracy is at least 80%."
-            )
-
-            activities = [
-                "Review the topic periodically.",
-                "Try more challenging practice questions.",
-                "Recall key concepts without using notes.",
-            ]
-
-        recommendations.append({
-            "topic": topic,
-            "accuracy": accuracy,
-            "priority": priority,
-            "recommendation": message,
-            "reason": reason,
-            "attempted": attempted,
-            "correct": correct,
-            "incorrect": incorrect,
-            "sufficient_data": sufficient_data,
-            "activities": activities,
-        })
-
-    recommendations.sort(
-        key=lambda item: (
-            PRIORITY_ORDER[item["priority"]],
-            item["accuracy"],
-            -item["attempted"],
-            item["topic"],
-        )
-    )
-
-    return recommendations
 
 
 def summarize_recommendations(recommendations):

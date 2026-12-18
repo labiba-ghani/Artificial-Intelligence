@@ -1,4 +1,4 @@
-﻿"""Tests for evidence-aware Learning Compass recommendations."""
+"""Tests for evidence-aware Learning Compass recommendations."""
 
 from unittest.mock import patch
 
@@ -184,7 +184,7 @@ def test_recommendation_explanations():
 
     assert result["reason"]
     assert result["recommendation"]
-    assert len(result["activities"]) == 3
+    assert len(result["activities"]) == 4
 
 
 def test_limited_data_remaining_questions():

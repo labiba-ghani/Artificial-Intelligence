@@ -39,11 +39,11 @@ def test_personalized_recommendations():
     # Verify the number and order of recommendations.
     assert len(recommendations) == 3
 
-    assert recommendations[0]["topic"] == "primary keys"
+    assert recommendations[0]["topic"] == "primary key"
     assert recommendations[0]["accuracy"] == 25.0
     assert recommendations[0]["priority"] == "High"
 
-    assert recommendations[1]["topic"] == "foreign keys"
+    assert recommendations[1]["topic"] == "foreign key"
     assert recommendations[1]["accuracy"] == 60.0
     assert recommendations[1]["priority"] == "Medium"
 

@@ -6,6 +6,12 @@
 
 from services.adaptive_learning_service import get_adaptive_quiz_plans
 
+from services.study_activity_service import (
+    select_study_activity,
+    apply_schedule_progression,
+)
+
+
 # Priority weights for each learning classification.
 # Higher weights mean more study time.
 STUDY_PRIORITY_WEIGHTS = {
@@ -97,46 +103,41 @@ def allocate_study_time(topic_assessments, total_minutes):
 
 
 def generate_study_sessions(study_plan):
-    """
-    Generate personalized study sessions based on
-    each topic's learning classification.
-
-    Parameters:
-        study_plan: List of dictionaries containing:
-            - topic
-            - classification
-            - allocated_minutes
-
-    Returns:
-        A list of study sessions with recommended activities.
-    """
-
-    activity_mapping = {
-        "Weak": "Review basic concepts and practice easy quizzes",
-        "Developing": "Revise key concepts and attempt medium quizzes",
-        "Insufficient Data": "Study the topic and complete an initial quiz",
-        "Strong": "Review advanced concepts and attempt hard quizzes",
-    }
+    """Generate duration-aware personalized learning activities."""
 
     study_sessions = []
 
     for topic_plan in study_plan:
+
         classification = topic_plan["classification"]
         allocated_minutes = topic_plan["allocated_minutes"]
 
-        if classification not in activity_mapping:
+        if classification not in STUDY_PRIORITY_WEIGHTS:
             raise ValueError(
                 f"Unknown learning classification: {classification}"
             )
 
-        if allocated_minutes <= 0:
+        if (
+            type(allocated_minutes) is not int
+            or allocated_minutes < 0
+        ):
+            raise ValueError(
+                "Allocated minutes must be a non-negative integer."
+            )
+
+        if allocated_minutes == 0:
             continue
+
+        activity = select_study_activity(
+            classification=classification,
+            duration_minutes=allocated_minutes,
+        )
 
         study_sessions.append({
             "topic": topic_plan["topic"],
             "classification": classification,
             "duration_minutes": allocated_minutes,
-            "activity": activity_mapping[classification],
+            "activity": activity,
         })
 
     return study_sessions
@@ -372,4 +373,4 @@ def get_daily_study_schedule(
         number_of_days=number_of_days
     )
 
-    return schedule
+    return apply_schedule_progression(schedule)

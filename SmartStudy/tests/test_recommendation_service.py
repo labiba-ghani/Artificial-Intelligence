@@ -29,15 +29,15 @@ def test_topic_recommendations():
 
     assert len(recommendations) == 3
 
-    assert recommendations[0]["topic"] == "Primary Keys"
+    assert recommendations[0]["topic"] == "primary key"
     assert recommendations[0]["priority"] == "High"
     assert recommendations[0]["accuracy"] == 33.33
 
-    assert recommendations[1]["topic"] == "Normalization"
+    assert recommendations[1]["topic"] == "normalization"
     assert recommendations[1]["priority"] == "Medium"
     assert recommendations[1]["accuracy"] == 60.0
 
-    assert recommendations[2]["topic"] == "Foreign Keys"
+    assert recommendations[2]["topic"] == "foreign key"
     assert recommendations[2]["priority"] == "Low"
     assert recommendations[2]["accuracy"] == 80.0
 
