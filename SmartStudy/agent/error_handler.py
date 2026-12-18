@@ -63,6 +63,41 @@ def is_groq_rate_limit_error(exception):
     return isinstance(exception, RateLimitError)
 
 
+def classify_provider_failure(exception):
+    """Classify common provider failures without exposing details."""
+
+    exception_names = {
+        cls.__name__
+        for cls in type(exception).__mro__
+    }
+
+    timeout_types = {
+        "TimeoutError",
+        "TimeoutException",
+        "APITimeoutError",
+        "ReadTimeout",
+        "ConnectTimeout",
+        "WriteTimeout",
+        "PoolTimeout",
+    }
+
+    connection_types = {
+        "ConnectionError",
+        "APIConnectionError",
+        "ConnectError",
+        "NetworkError",
+        "RemoteProtocolError",
+    }
+
+    if exception_names & timeout_types:
+        return "timeout"
+
+    if exception_names & connection_types:
+        return "connection"
+
+    return "unexpected"
+
+
 def handle_provider_exception(provider, exception):
     """
     Convert AI provider failures into helpful,
@@ -91,6 +126,39 @@ def handle_provider_exception(provider, exception):
         provider if provider in ("groq", "ollama") else "unknown",
         type(exception).__name__
     )
+
+    failure_type = classify_provider_failure(exception)
+
+    if provider in ("groq", "ollama"):
+        provider_name = (
+            "Groq" if provider == "groq" else "Ollama"
+        )
+
+        alternative = (
+            "Ollama" if provider == "groq" else "Groq"
+        )
+
+        if failure_type == "timeout":
+            return (
+                f"SmartStudy could not complete your request "
+                f"because {provider_name} took too long to respond. "
+                "Please try again with a shorter request, "
+                f"or select {alternative}."
+            )
+
+        if failure_type == "connection":
+            guidance = (
+                "Check your internet connection and API configuration."
+                if provider == "groq"
+                else "Check that Ollama is running and accessible."
+            )
+
+            return (
+                f"SmartStudy could not complete your request "
+                f"because the connection to {provider_name} failed. "
+                f"{guidance} "
+                f"Please try again or select {alternative}."
+            )
 
     if provider == "groq":
 

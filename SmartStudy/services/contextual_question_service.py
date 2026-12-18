@@ -3,6 +3,8 @@
 import json
 import re
 
+from agent.error_handler import handle_provider_exception
+
 from services.ai_provider import ask_ai
 
 from services.numerical_context_service import (
@@ -209,6 +211,15 @@ CONVERSATION DATA:
             provider=provider,
         )
 
+    except Exception as exception:
+        raise ContextResolutionError(
+            handle_provider_exception(
+                provider,
+                exception,
+            )
+        ) from exception
+
+    try:
         if not isinstance(response, str):
             raise ValueError("Invalid response type.")
 

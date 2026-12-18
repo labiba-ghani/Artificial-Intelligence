@@ -114,6 +114,9 @@ def test_contextual_document_retrieval(
                 "source_id": "S1",
                 "page_number": 5,
                 "file_id": "book-a",
+                "filename": "Artificial Intelligence.pdf",
+                "chunk_id": 1,
+                "score": 0.85,
             }
         ],
         "status": "success",

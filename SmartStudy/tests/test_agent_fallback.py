@@ -135,11 +135,8 @@ class TestAgentFallback(unittest.TestCase):
             )
 
         self.assertIn("Ollama", result)
-        self.assertIn("running", result)
-        self.assertIn(
-            "required AI model is installed",
-            result
-        )
+        self.assertIn("too long to respond", result)
+        self.assertIn("shorter request", result)
 
     @patch("agent.smartstudy_agent.run_ollama_agent")
     def test_ollama_model_unavailable(self, mock_agent):
