@@ -2,9 +2,12 @@
 
 import json
 import re
-import re
 
 from services.ai_provider import ask_ai
+
+from services.numerical_context_service import (
+    resolve_numerical_followup,
+)
 
 from services.conversation_context_service import (
     ConversationTurn,
@@ -115,100 +118,6 @@ def resolve_simple_followup(question, context):
 
 
 
-def extract_explicit_topic(question: str) -> str | None:
-    """Extract a topic from a simple standalone academic request."""
-
-    text = question.strip().rstrip("?.!")
-
-    patterns = (
-        r"^(?:what is|what are)\s+(.+)$",
-        r"^(?:explain|define|describe)\s+(.+)$",
-    )
-
-    for pattern in patterns:
-
-        match = re.fullmatch(
-            pattern,
-            text,
-            flags=re.IGNORECASE,
-        )
-
-        if not match:
-            continue
-
-        topic = match.group(1).strip()
-
-        if (
-            not topic
-            or len(topic) > 120
-            or len(topic.split()) > 8
-            or is_contextual_followup(question)
-            or re.search(
-                r"\b(my|me|personalized|our|it|this|that|them)\b",
-                topic,
-                flags=re.IGNORECASE,
-            )
-            or re.search(r"[;?!\n]", topic)
-        ):
-            return None
-
-        return topic
-
-    return None
-
-
-def resolve_simple_followup(question, context):
-    """Resolve conservative topic references without an AI call."""
-
-    if not context:
-        return None
-
-    # Use only the immediately preceding successful turn.
-    # Do not accidentally revive an older academic topic.
-    topic = extract_explicit_topic(
-        context[-1].question
-    )
-
-    if topic is None:
-        return None
-
-    text = " ".join(
-        question.casefold().split()
-    ).rstrip("?.!")
-
-    property_match = re.fullmatch(
-        r"(?:give me|explain|describe|list|what are)"
-        r"\s+(?:its|their)\s+"
-        r"(advantages|disadvantages|limitations|"
-        r"applications|properties)",
-        text,
-    )
-
-    if property_match:
-        return (
-            f"Explain the {property_match.group(1)} "
-            f"of {topic}."
-        )
-
-    example_match = re.fullmatch(
-        r"(?:give|show|provide)\s+"
-        r"(?:me\s+)?(?:another|an|one|a)\s+"
-        r"example",
-        text,
-    )
-
-    if example_match:
-        qualifier = (
-            "another"
-            if "another" in text.split()
-            else "an"
-        )
-
-        return f"Give me {qualifier} example of {topic}."
-
-    return None
-
-
 def resolve_contextual_question(
     question: str,
     context: tuple[ConversationTurn, ...] = (),
@@ -231,13 +140,13 @@ def resolve_contextual_question(
             "you are referring to."
         )
 
-    deterministic_question = resolve_simple_followup(
+    numerical_question = resolve_numerical_followup(
         question,
         context,
     )
 
-    if deterministic_question is not None:
-        return deterministic_question
+    if numerical_question is not None:
+        return numerical_question
 
     deterministic_question = resolve_simple_followup(
         question,
