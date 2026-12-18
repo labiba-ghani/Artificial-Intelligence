@@ -1,4 +1,4 @@
-﻿"""Conservative deterministic planning for explicit learning requests."""
+"""Conservative deterministic planning for explicit learning requests."""
 
 import re
 
@@ -70,6 +70,18 @@ def build_hybrid_plan(question):
             "get_quiz_performance_summary",
         "what is my weakest topic":
             "get_student_progress",
+        "what is my weakest learning topic":
+            "get_student_progress",
+        "which is my weakest topic":
+            "get_student_progress",
+        "which topic am i weakest in":
+            "get_student_progress",
+        "show my weakest topic":
+            "get_student_progress",
+        "what is my lowest scoring topic":
+            "get_student_progress",
+        "what is my lowest accuracy topic":
+            "get_student_progress",
         "analyze my progress":
             "get_student_progress",
         "show my progress":
@@ -103,13 +115,20 @@ def build_hybrid_plan(question):
             dependent_difficulty=True,
         )
 
-    # Explicit study plan, optionally combined with progress.
+    # Explicit study plan, optionally combined with
+    # progress analysis or revision recommendations.
     plan_match = re.fullmatch(
-        rf"(?P<progress>analyze my progress and )?"
+        rf"(?:(?P<progress>analyze my progress and )|"
+        rf"(?P<recommendations>"
+        rf"(?:recommend revision activities|"
+        rf"recommend what i should revise|"
+        rf"give me personalized recommendations|"
+        rf"recommend revision priorities) and ))?"
         rf"create (?:a |my )?"
         rf"(?:(?P<before>{NUMBER_PATTERN})[- ]minute )?"
         rf"(?:personalized )?study plan"
-        rf"(?: for (?P<after>{NUMBER_PATTERN}) minutes?)?",
+        rf"(?: for (?P<after>{NUMBER_PATTERN}) minutes?)?"
+        rf"(?: for me)?",
         text,
     )
 
@@ -142,6 +161,11 @@ def build_hybrid_plan(question):
         if plan_match.group("progress"):
             planned_tools.append(
                 tool("get_student_progress")
+            )
+
+        if plan_match.group("recommendations"):
+            planned_tools.append(
+                tool("get_personalized_recommendations")
             )
 
         planned_tools.append(
