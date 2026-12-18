@@ -1,4 +1,4 @@
-﻿"""Conservative request-specific tool authorization."""
+"""Request-specific learning tool authorization."""
 
 import re
 
@@ -18,50 +18,73 @@ PERSONAL_TOOLS = frozenset({
     "get_daily_study_schedule",
 })
 
+LEARNING_TOOLS = PERSONAL_TOOLS | {"get_study_tips"}
+
+
+PERSONAL_REQUEST_PATTERN = (
+    r"\b("
+    r"my\s+(?:overall\s+|learning\s+|quiz\s+)?"
+    r"(?:progress|performance|accuracy|results|history|"
+    r"scores?|weakest|topics|activity|activities)"
+    r"|personalized"
+    r"|what should i (?:revise|study|practice|practise)"
+    r"|what to (?:study|revise|practice|practise)"
+    r"|what i should (?:study|revise|practice|practise)"
+    r"|am i improving"
+    r"|have i improved"
+    r"|(?:study|revision|daily|weekly)\s+(?:plan|schedule)"
+    r"|study tips"
+    r"|tips (?:for|on|about|to)"
+    r"|(?:study|revision|learning) advice"
+    r"|revision priorities"
+    r"|recommendations?"
+    r")\b"
+)
+
+
+ACADEMIC_REQUEST_PATTERN = (
+    r"^(?:please\s+)?"
+    r"(?:(?:can|could|would)\s+you\s+)?"
+    r"(?:"
+    r"explain|define|describe|compare|contrast|"
+    r"calculate|compute|evaluate|solve|"
+    r"differentiate|integrate|simplify|derive|"
+    r"prove|demonstrate|discuss|teach|"
+    r"find|determine|identify|list|state|"
+    r"give|show|tell|"
+    r"what|why|how|when|which|"
+    r"is|are|does|do|can|must|should|could|would|will|has|have"
+    r")\b"
+)
+
 
 def is_clear_academic_request(question, intent):
-    """Identify direct, non-personal academic explanations."""
+    """Identify academic requests that do not need learning tools."""
 
     if intent.requires_tools:
         return False
 
     text = normalize_request(question)
 
-    personal_or_ambiguous = re.search(
-        r"\b(my|me|personalized|progress|performance|"
-        r"recommend|revise|revision|study plan|"
-        r"schedule|history|difficulty|weakest|"
-        r"practice|practise)\b",
-        text,
-    )
-
-    if personal_or_ambiguous:
-        return False
-
-    # Compound requests may contain additional requirements.
-    if re.search(r"\b(and|also|then)\b", text):
+    if re.search(PERSONAL_REQUEST_PATTERN, text):
         return False
 
     return bool(
-        re.match(
-            r"^(explain|define|describe|compare|calculate|"
-            r"solve|what is|what are|how does|how do)\b",
-            text,
-        )
+        re.match(ACADEMIC_REQUEST_PATTERN, text)
     )
 
 
 def validate_tool_authorization(question, intent, name):
-    """Block unnecessary personal data access for clear requests."""
+    """Prevent unrelated learning tool execution."""
 
     if question is None or intent is None:
         return
 
     if (
-        name in PERSONAL_TOOLS
+        name in LEARNING_TOOLS
         and is_clear_academic_request(question, intent)
     ):
         raise ValueError(
-            "Personal learning tools are unnecessary "
+            "Learning tools are unnecessary "
             "for this academic request."
         )

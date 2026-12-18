@@ -1,4 +1,4 @@
-﻿"""Tests for request-specific authorization and tool-result reuse."""
+"""Tests for request-specific authorization and tool-result reuse."""
 
 import pytest
 
@@ -65,9 +65,23 @@ def test_personalized_requests_remain_authorized(question):
         )
 
 
-def test_general_study_tips_are_allowed():
+def test_unsolicited_study_tips_are_blocked():
     question = "Explain BFS."
     intent = analyze_workflow(question)
+
+    with pytest.raises(ValueError, match="unnecessary"):
+        validate_tool_authorization(
+            question,
+            intent,
+            "get_study_tips",
+        )
+
+
+def test_explicit_study_tips_are_allowed():
+    question = "Give me study tips for BFS."
+    intent = analyze_workflow(question)
+
+    assert not is_clear_academic_request(question, intent)
 
     validate_tool_authorization(
         question,

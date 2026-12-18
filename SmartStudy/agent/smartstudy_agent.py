@@ -23,6 +23,11 @@ from agent.response_formatter import (
     describe_workflow_limitations
 )
 from agent.retry_handler import GroqRetryHandler
+from services.academic_routing_service import (
+    should_answer_directly,
+    build_direct_academic_messages,
+)
+
 from tools.tool_schemas import TOOL_SCHEMAS
 from agent.system_prompt import (
     SYSTEM_MESSAGE,
@@ -74,12 +79,37 @@ def run_groq_agent(messages, guard=None):
         max_retries=0
     )
 
+    # Identify requests entering through the guarded agent.
+    request_question = None
+
+    if guard is not None:
+        request_question = next(
+            (
+                message["content"]
+                for message in reversed(messages)
+                if message.get("role") == "user"
+            ),
+            None,
+        )
+
     # Create an independent execution guard.
     if guard is None:
         guard = ExecutionGuard()
 
     # Create a shared retry budget for this workflow.
     retry_handler = GroqRetryHandler()
+
+    if request_question and should_answer_directly(request_question):
+
+        logger.info("[Groq] Direct academic execution")
+
+        response = retry_handler.execute(
+            client.chat.completions.create,
+            model="openai/gpt-oss-20b",
+            messages=build_direct_academic_messages(messages),
+        )
+
+        return response.choices[0].message.content or ""
 
     for round_number in range(1, MAX_TOOL_ROUNDS + 1):
 
@@ -175,9 +205,33 @@ def run_ollama_agent(messages, guard=None):
         timeout=OLLAMA_TIMEOUT
     )
 
+    # Identify requests entering through the guarded agent.
+    request_question = None
+
+    if guard is not None:
+        request_question = next(
+            (
+                message["content"]
+                for message in reversed(messages)
+                if message.get("role") == "user"
+            ),
+            None,
+        )
+
     # Create an independent execution guard.
     if guard is None:
         guard = ExecutionGuard()
+
+    if request_question and should_answer_directly(request_question):
+
+        logger.info("[Ollama] Direct academic execution")
+
+        response = client.chat(
+            model="qwen2.5:3b",
+            messages=build_direct_academic_messages(messages),
+        )
+
+        return response.message.content or ""
 
     for round_number in range(1, MAX_TOOL_ROUNDS + 1):
 
