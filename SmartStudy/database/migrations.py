@@ -1,4 +1,4 @@
-﻿"""Versioned, non-destructive SmartStudy database migrations."""
+"""Versioned, non-destructive SmartStudy database migrations."""
 
 import sqlite3
 from contextlib import closing
@@ -11,6 +11,20 @@ def migrate_database(database_path):
 
     with closing(sqlite3.connect(database_path)) as connection:
         connection.execute("PRAGMA foreign_keys = ON")
+
+        # Avoid acquiring a write transaction when the
+        # database already uses the supported schema.
+        current_version = connection.execute(
+            "PRAGMA user_version"
+        ).fetchone()[0]
+
+        if current_version > SCHEMA_VERSION:
+            raise RuntimeError(
+                "Database schema is newer than supported."
+            )
+
+        if current_version == SCHEMA_VERSION:
+            return
 
         try:
             connection.execute("BEGIN IMMEDIATE")

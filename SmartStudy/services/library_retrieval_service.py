@@ -27,7 +27,7 @@ class LibraryRetriever:
 
         for file_id in dict.fromkeys(file_ids):
 
-            document = document_storage_service.load_document(
+            document = document_storage_service.load_document_for_retrieval(
                 file_id
             )
 

@@ -325,7 +325,7 @@ def main():
     results = []
 
     with patch(
-        "services.document_storage_service.load_document",
+        "services.document_storage_service.load_document_for_retrieval",
         side_effect=lambda file_id: DOCUMENTS[file_id],
     ):
 

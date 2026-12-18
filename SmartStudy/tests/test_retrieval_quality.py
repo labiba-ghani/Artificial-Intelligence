@@ -49,7 +49,7 @@ def retriever(monkeypatch):
 
     monkeypatch.setattr(
         document_storage_service,
-        "load_document",
+        "load_document_for_retrieval",
         lambda file_id: documents[file_id],
     )
 

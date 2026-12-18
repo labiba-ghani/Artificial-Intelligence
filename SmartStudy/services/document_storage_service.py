@@ -127,6 +127,17 @@ def load_document(file_id):
     }
 
 
+def load_document_for_retrieval(file_id):
+    """Load searchable chunks without rebuilding an individual index."""
+
+    document = document_repository.get_document_chunks(file_id)
+
+    if document is None:
+        raise ValueError("Document not found in the library.")
+
+    return document
+
+
 def list_documents(query=""):
     """Retrieve and optionally search the saved library."""
 

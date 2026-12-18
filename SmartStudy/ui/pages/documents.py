@@ -303,9 +303,22 @@ def render_document_information() -> None:
 
             with st.expander("View extracted text"):
 
+                full_text = pdf_data["full_text"]
+                preview_limit = 20_000
+                preview_text = full_text[:preview_limit]
+
+                if len(full_text) > preview_limit:
+
+                    st.caption(
+                        f"Showing the first {preview_limit:,} "
+                        f"of {len(full_text):,} characters. "
+                        "The complete document remains available "
+                        "for questions, quizzes and PDF downloads."
+                    )
+
                 st.text_area(
                     "Document content",
-                    value=pdf_data["full_text"],
+                    value=preview_text,
                     height=300,
                     disabled=True,
                     key=(
@@ -478,11 +491,19 @@ def render_document_questions() -> None:
 
                 try:
 
-                    memory_service.record_learning_activity(
-                        interaction_type="document_question",
-                        topic=question.strip(),
-                        content=result["answer"],
-                    )
+                    answer = result.get("answer")
+
+                    if (
+                        result.get("status", "success")
+                        in {"success", "partial"}
+                        and isinstance(answer, str)
+                        and answer.strip()
+                    ):
+                        memory_service.record_learning_activity(
+                            interaction_type="document_question",
+                            topic=question.strip(),
+                            content=answer,
+                        )
 
                 except Exception:
 

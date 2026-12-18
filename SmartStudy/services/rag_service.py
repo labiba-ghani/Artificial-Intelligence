@@ -140,24 +140,21 @@ class DocumentRetriever:
             # Extract keywords from the current chunk
             chunk_keywords = self.chunk_keywords[index]
 
-            # Calculate keyword coverage
-            keyword_coverage = (
-                len(query_keywords & chunk_keywords)
-                / len(query_keywords)
-            )
-
-            # Recognize explicit A* notation even when a long
-            # academic passage dilutes cosine similarity.
+            # Reject low-similarity chunks before calculating
+            # keyword coverage, preserving exact A* matching.
             exact_notation_match = (
                 query_keywords == {"astar"}
                 and "astar" in chunk_keywords
                 and score > 0
             )
 
-            # Preserve the normal similarity threshold for
-            # all other academic queries.
             if score < min_score and not exact_notation_match:
                 continue
+
+            keyword_coverage = (
+                len(query_keywords & chunk_keywords)
+                / len(query_keywords)
+            )
 
             # Require sufficient keyword coverage.
             if keyword_coverage < 0.75:
