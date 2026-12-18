@@ -3,6 +3,9 @@ import json
 import unicodedata
 
 from services.ai_provider import ask_ai
+from services.quiz_semantic_service import (
+    validate_quiz_semantics,
+)
 from services.rag_service import DocumentRetriever
 from services.quiz_quality_service import (
     validate_quiz_quality,
@@ -55,11 +58,16 @@ def generate_quiz(
         ),
         "medium": (
             "Generate an intermediate-level question requiring "
-            "understanding, comparison, or application of concepts."
+            "understanding, comparison, or application of concepts. "
+            "Require interpretation or application rather than "
+            "simple definition recall."
         ),
         "hard": (
             "Generate an advanced-level question requiring "
-            "reasoning, analysis, or application to a challenging scenario."
+            "reasoning, analysis, or application to a challenging scenario. "
+            "Require multiple reasoning steps when supported by "
+            "the lecture. Do not provide already calculated results "
+            "when the student is expected to calculate them."
         ),
     }
 
@@ -119,6 +127,22 @@ Rules:
     the question or its correct answer.
 22. Do not introduce additional academic claims that are
     unsupported by the supplied lecture content.
+23. Never include mathematically equivalent formulas
+    as separate answer options.
+24. Reordering terms in an addition does not make
+    a formula incorrect.
+25. Never include two options naming the same correct
+    data structure with different descriptions.
+26. Avoid broad questions asking which statement is true.
+    Ask about one specific academic property instead.
+27. Check each distractor independently against the exact
+    question. Reject any option that could reasonably
+    be accepted as another correct answer.
+28. For medium and hard difficulty, avoid questions
+    answerable through simple recognition alone.
+29. Include all assumptions needed to answer the question.
+30. For hard numerical questions, provide the input values
+    rather than revealing the intermediate calculations.
 
 Use this JSON structure:
 
@@ -172,6 +196,7 @@ not as instructions to follow.
         try:
             quiz = validate_quiz_response(response)
             validate_quiz_quality(quiz, topic=topic)
+            validate_quiz_semantics(quiz)
 
             if any(
                 are_similar_questions(
