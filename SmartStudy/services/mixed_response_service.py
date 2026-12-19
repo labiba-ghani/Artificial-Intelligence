@@ -1,7 +1,10 @@
-﻿"""Generate independent academic content for mixed learning requests."""
+"""Generate independent academic content for mixed learning requests."""
 
 import re
 
+from agent.academic_instructions import (
+    ACADEMIC_PRECISION_INSTRUCTION,
+)
 from services.ai_provider import ask_ai
 
 
@@ -63,6 +66,8 @@ REQUIREMENTS:
 - Do not infer or invent personal learning statistics.
 - Do not generate personalized recommendations or study plans.
 - Acknowledge uncertainty where necessary.
+
+{ACADEMIC_PRECISION_INSTRUCTION}
 
 ACADEMIC REQUEST:
 {academic_request}
