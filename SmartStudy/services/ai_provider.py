@@ -14,7 +14,12 @@ GROQ_TIMEOUT = 60
 OLLAMA_TIMEOUT = 120
 
 
-def ask_ai(question: str, provider: str = "groq") -> str:
+def ask_ai(
+    question: str,
+    provider: str = "groq",
+    *,
+    response_schema: dict | None = None,
+) -> str:
 
     messages = [
         {
@@ -56,9 +61,18 @@ def ask_ai(question: str, provider: str = "groq") -> str:
     elif provider == "ollama":
         client = Client(timeout=OLLAMA_TIMEOUT)
 
+        generation_options = {}
+
+        if response_schema is not None:
+            generation_options["format"] = response_schema
+            generation_options["options"] = {
+                "temperature": 0.2,
+            }
+
         response = client.chat(
             model="qwen2.5:3b",
-            messages=messages
+            messages=messages,
+            **generation_options,
         )
 
         return response.message.content or ""

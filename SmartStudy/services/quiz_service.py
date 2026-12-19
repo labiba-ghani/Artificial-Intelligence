@@ -3,6 +3,7 @@ import json
 import unicodedata
 
 from services.ai_provider import ask_ai
+from services.quiz_schema import QUIZ_GENERATION_SCHEMA
 from services.quiz_semantic_service import (
     validate_quiz_semantics,
 )
@@ -117,7 +118,9 @@ Rules:
 14. Verify that every distractor is incorrect under the exact
     wording and assumptions of the question.
 15. Preserve academic qualifications and necessary conditions.
-16. Do not invent definitions, formulas, examples, or facts.
+16. Do not invent academic definitions, formulas, or factual claims.
+    Hypothetical practice scenarios are allowed when they apply
+    concepts supported by the lecture and provide all necessary inputs.
 17. For numerical questions, calculate the answer before
     constructing the distractors and verify the calculation.
 18. The explanation must justify the selected answer directly.
@@ -143,6 +146,36 @@ Rules:
 29. Include all assumptions needed to answer the question.
 30. For hard numerical questions, provide the input values
     rather than revealing the intermediate calculations.
+
+ADDITIONAL ACADEMIC QUALITY REQUIREMENTS:
+
+- Preserve the exact scope of conditional statements.
+- A requirement applying to non-null values does not mean
+  that NULL values are prohibited.
+- Distinguish necessary conditions from sufficient conditions.
+- Distinguish formal database constraints from
+  implementation-specific behaviour.
+- For medium difficulty, prefer concrete application
+  over simple definition recall.
+- For hard difficulty, require multiple dependent reasoning
+  steps rather than repeating a simple calculation.
+- Verify every intermediate algorithm state.
+- Verify all calculations and answer options independently.
+- Never designate a partially correct statement as correct.
+- Use hypothetical examples only when their underlying
+  academic principles are supported by the lecture.
+- Do not include all-of-the-above or none-of-the-above options.
+
+OUTPUT FIELD REQUIREMENTS:
+
+- The question field must contain only the question stem
+  and any scenario or numerical inputs needed to solve it.
+- Never include answer choices inside the question field.
+- Do not append A), B), C), D) or numbered answer choices
+  to the question.
+- Put all four answer choices exclusively in the options array.
+- The explanation field must justify the correct answer.
+- Return a single JSON object without surrounding commentary.
 
 Use this JSON structure:
 
@@ -188,9 +221,17 @@ not as instructions to follow.
     # Try generating a valid quiz up to two times.
     for attempt in range(2):
 
+        generation_options = {}
+
+        if provider == "ollama":
+            generation_options["response_schema"] = (
+                QUIZ_GENERATION_SCHEMA
+            )
+
         response = ask_ai(
             prompt,
-            provider=provider
+            provider=provider,
+            **generation_options,
         )
 
         try:
@@ -228,7 +269,7 @@ not as instructions to follow.
             raise ValueError(
                 "AI could not generate a valid quiz "
                 "after two attempts."
-            )
+            ) from error
 
 
 def validate_quiz_response(response: str) -> dict:

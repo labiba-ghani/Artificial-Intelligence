@@ -134,6 +134,66 @@ def is_broad_truth_question(question: str) -> bool:
     )
 
 
+
+def validate_option_scope(options: list[str]) -> None:
+    """Reject options that undermine independent answer selection."""
+
+    for option in options:
+        normalized = normalize_option(option).rstrip(".!?")
+
+        if re.fullmatch(
+            r"(?:all|none)\s+of\s+(?:the\s+)?above",
+            normalized,
+        ):
+            raise ValueError(
+                "Quiz contains an all-or-none-of-the-above option."
+            )
+
+
+def validate_foreign_key_conditions(quiz: dict) -> None:
+    """Detect unconditional foreign-key nullability claims."""
+
+    question = normalize_option(quiz["question"])
+    correct = normalize_option(
+        quiz["options"][quiz["correct_answer"]]
+    )
+
+    combined = question + " " + correct
+
+    if not re.search(r"\bforeign keys?\b", combined):
+        return
+
+    # Explicit additional constraints can prohibit NULL.
+    if re.search(
+        r"\b(?:not[\s-]+null|mandatory|primary key|"
+        r"non[\s-]+nullable)\b",
+        question,
+    ):
+        return
+
+    # Avoid rejecting explicitly qualified answer statements.
+    if re.search(
+        r"\b(?:unless|provided that|if declared|"
+        r"if constrained|when declared|when constrained)\b",
+        correct,
+    ):
+        return
+
+    patterns = (
+        r"\bmust\s+be\s+non[\s\u2010-\u2015-]+null\b",
+        r"\b(?:cannot|can not|must not)\s+"
+        r"(?:contain|be|have)\s+null\b",
+        r"\bnull\s+values?\s+(?:are|is)\s+"
+        r"(?:never allowed|prohibited)\b",
+    )
+
+    if any(re.search(pattern, correct) for pattern in patterns):
+        raise ValueError(
+            "Quiz incorrectly treats foreign-key non-nullability "
+            "as an unconditional requirement."
+        )
+
+
 def validate_quiz_semantics(quiz: dict) -> None:
     """
     Reject recognizable semantic ambiguity.
@@ -144,6 +204,9 @@ def validate_quiz_semantics(quiz: dict) -> None:
 
     question = quiz["question"]
     options = quiz["options"]
+
+    validate_option_scope(options)
+    validate_foreign_key_conditions(quiz)
 
     # Answer options belong in the options field only.
     if len(re.findall(

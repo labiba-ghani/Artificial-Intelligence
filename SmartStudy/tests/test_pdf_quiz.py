@@ -1,7 +1,15 @@
 
+import os
+
+import pytest
+
 from services.quiz_service import generate_quiz_from_pdf
 
 
+@pytest.mark.skipif(
+    os.getenv("SMARTSTUDY_RUN_LIVE_TESTS") != "1",
+    reason="Live Ollama test; enable SMARTSTUDY_RUN_LIVE_TESTS=1",
+)
 def test_pdf_quiz():
     """
     Test quiz generation using sample PDF chunks.
