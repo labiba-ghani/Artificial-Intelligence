@@ -497,6 +497,8 @@ for additional information.
 
 ## Documentation
 
+- [Independent Installation and Configuration Guide](docs/installation-guide.md)
+
 | Document | Purpose |
 | --- | --- |
 | [Feature Inventory](docs/feature-inventory.md) | Final implementation inventory |
