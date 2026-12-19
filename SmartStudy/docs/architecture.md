@@ -88,3 +88,29 @@ The existing Cozy Morning and Midnight Library themes are preserved.
 Closing an active book clears temporary document state without
 deleting its persistent library record.
 
+## Phase 14 - Intelligence and Reliability Architecture
+
+Phase 14 introduces a hybrid intelligence architecture
+combining language-model generation with deterministic
+planning, execution and validation.
+
+The agent layer handles intent analysis, tool policy,
+workflow verification, execution guards and grounded
+response formatting.
+
+The service layer handles academic routing, document
+retrieval, citation validation, quiz quality, contextual
+resolution, adaptive learning and personalized planning.
+
+The database layer remains responsible for persistence,
+integrity and transactional data operations.
+
+The UI layer manages presentation, interaction state
+and user-facing feedback.
+
+Groq and Ollama remain interchangeable generation
+providers, while deterministic learning workflows
+operate independently of provider reasoning.
+
+See [Phase 14 Evaluation Report](phase-14-evaluation.md)
+for verified results and known limitations.
