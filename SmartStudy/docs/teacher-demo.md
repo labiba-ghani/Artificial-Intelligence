@@ -102,7 +102,7 @@ using the installed PyMuPDF dependency.
 Run the following PowerShell command:
 
 ```powershell
-python -c "import fitz,tempfile; from pathlib import Path; out=Path(tempfile.mkdtemp(prefix='SmartStudy-demo-')); d=fitz.open(); d.new_page().insert_text((72,72),'Breadth-First Search\n\nBFS uses a first-in-first-out queue.\nIn an unweighted graph, BFS finds a shortest path\nin terms of the number of edges.'); d.save(str(out/'Search-Demo.pdf')); d.close(); d=fitz.open(); d.new_page().insert_text((72,72),'Database Keys\n\nA primary key uniquely identifies each table row.\nA primary key cannot contain NULL values.\nA foreign key references a key in a related table.'); d.save(str(out/'Database-Demo.pdf')); d.close(); print(out)"
+python -c "import pymupdf as fitz; import tempfile; from pathlib import Path; out=Path(tempfile.mkdtemp(prefix='SmartStudy-demo-')); d=fitz.open(); d.new_page().insert_text((72,72),'Breadth-First Search\n\nBFS uses a first-in-first-out queue.\nIn an unweighted graph, BFS finds a shortest path\nin terms of the number of edges.'); d.save(str(out/'Search-Demo.pdf')); d.close(); d=fitz.open(); d.new_page().insert_text((72,72),'Database Keys\n\nA primary key uniquely identifies each table row.\nA primary key cannot contain NULL values.\nA foreign key references a key in a related table.'); d.save(str(out/'Database-Demo.pdf')); d.close(); print(out)"
 ```
 
 The command prints the temporary directory containing:

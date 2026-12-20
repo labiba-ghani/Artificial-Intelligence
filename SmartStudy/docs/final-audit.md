@@ -133,8 +133,8 @@ completed successfully.
 SmartStudy's existing persistent learning records and
 document library were preserved.
 
-Independent fresh-installation verification and release
-preparation remain subsequent Phase 15 activities.
+Independent fresh-installation verification subsequently
+passed during Phase 15.11. See the release notes.
 
 ## 10. References
 

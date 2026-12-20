@@ -557,3 +557,21 @@ SmartStudy - Small steps. Big discoveries.
 
 See [Final Repository Audit](docs/final-audit.md)
 for verification scope and limitations.
+
+
+## SmartStudy v1.0.0 Release
+
+The agreed academic development scope is complete.
+
+- Release version: SmartStudy v1.0.0.
+- Final regression: 2,129 passed tests and zero failures.
+- 95 subtests passed; six optional integration tests skipped.
+- Independent fresh-clone installation verified.
+- Original learning database and persistent books preserved.
+
+See [Final Release Notes](docs/release-notes.md) for
+submission contents, installation verification and remaining
+limitations.
+
+This release is intended for local academic demonstration,
+not production cloud deployment.
