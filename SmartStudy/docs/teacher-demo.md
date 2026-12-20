@@ -469,3 +469,4 @@ extensive software verification and documented AI limitations.
 - [Testing Documentation](testing.md)
 - [Phase 14 Evaluation](phase-14-evaluation.md)
 - [Known Limitations](known-limitations.md)
+- [Final Repository Audit](final-audit.md)

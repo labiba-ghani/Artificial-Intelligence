@@ -110,35 +110,6 @@ def get_document_chunks(file_id):
         }
 
 
-def get_document_chunks(file_id):
-    """Retrieve only the content required for document search."""
-
-    db_manager.initialize_database()
-
-    with closing(db_manager.get_database_connection()) as connection:
-        connection.row_factory = sqlite3.Row
-
-        record = connection.execute("""
-            SELECT
-                file_id,
-                filename,
-                has_text,
-                chunks_json
-            FROM documents
-            WHERE file_id = ?
-        """, (file_id,)).fetchone()
-
-        if record is None:
-            return None
-
-        return {
-            "file_id": record["file_id"],
-            "filename": record["filename"],
-            "has_text": bool(record["has_text"]),
-            "chunks": json.loads(record["chunks_json"]),
-        }
-
-
 def document_exists(file_id):
     """Check whether a document fingerprint already exists."""
 

@@ -543,3 +543,23 @@ grounding and provider limitations.
 SmartStudy should be presented as a learning assistant
 with reliability safeguards rather than an infallible
 academic authority.
+
+## Phase 15 Final Regression Verification
+
+Final execution on 20 December 2026:
+
+| Metric | Result |
+|---|---:|
+| Passed tests | 2129 |
+| Failed tests | 0 |
+| Optional integration skips | 6 |
+| Passed subtests | 95 |
+| Execution time | 106.76 seconds |
+
+Database integrity, schema version and logical contents
+were unchanged following the regression.
+
+The final results supersede the previous regression count
+without invalidating the historical Phase 14 results.
+
+See [Final Repository Audit](final-audit.md).

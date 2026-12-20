@@ -542,3 +542,18 @@ SmartStudy - Small steps. Big discoveries.
 ## Teacher Demonstration
 
 - [Teacher Demonstration and Evaluation Guide](docs/teacher-demo.md)
+- [Technical Viva Preparation](docs/viva-guide.md)
+
+## Final Phase 15 Verification
+
+- 2,129 regression tests passed.
+- 95 subtests passed.
+- Six optional integration tests skipped.
+- Zero regression failures.
+- Executed test pass rate: 100%.
+- Database integrity and persistent data preservation verified.
+- Duplicate repository implementation removed safely.
+- Current-source credential pattern review completed.
+
+See [Final Repository Audit](docs/final-audit.md)
+for verification scope and limitations.
