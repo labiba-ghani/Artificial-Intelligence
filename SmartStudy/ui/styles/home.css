@@ -1082,3 +1082,51 @@
 }
 
 /* END SMARTSTUDY FINAL EDITORIAL COMPOSITION */
+
+/* Phase 15.7 - Final welcome balance */
+
+.st-key-ss_welcome
+[data-testid="stHorizontalBlock"]
+.ss-adaptive-artwork {
+    margin-inline: auto;
+    background-position: center;
+}
+
+.st-key-ss_welcome
+[data-testid="stHorizontalBlock"]
+[data-testid="stColumn"] {
+    min-width: 0;
+}
+
+.st-key-ss_welcome
+[data-testid="stPageLink"] a {
+    min-height: 44px;
+    max-width: 100%;
+}
+
+@media (max-width: 640px) {
+    .st-key-ss_welcome {
+        padding: 16px;
+    }
+
+    .ss-welcome-copy .ss-welcome-title {
+        font-size: clamp(1.6rem, 6vw, 1.9rem);
+    }
+
+    .st-key-ss_welcome
+    [data-testid="stHorizontalBlock"]
+    .ss-adaptive-artwork {
+        width: min(100%, 180px);
+        height: 145px;
+    }
+
+    .ss-academic-ribbon,
+    .ss-academic-ribbon .ss-adaptive-artwork {
+        height: 48px;
+    }
+
+    .st-key-ss_quick_actions
+    [data-testid="stPageLink"] a {
+        min-height: 44px;
+    }
+}

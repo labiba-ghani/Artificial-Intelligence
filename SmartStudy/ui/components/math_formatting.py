@@ -3,6 +3,13 @@
 import re
 
 
+_SUBSCRIPT_TRANSLATION = str.maketrans(
+    "tn0123456789",
+    "\u209c\u2099\u2080\u2081\u2082\u2083\u2084"
+    "\u2085\u2086\u2087\u2088\u2089",
+)
+
+
 def format_math_markdown(content: str) -> str:
     """Convert LaTeX delimiters outside Markdown code spans."""
 
@@ -30,6 +37,27 @@ def format_math_markdown(content: str) -> str:
             text,
         )
 
-        parts[index] = text
+        # Preserve existing mathematical expressions while formatting
+        # common unmarked AI learning notation in ordinary prose.
+        fragments = re.split(
+            r"(\$\$[\s\S]*?\$\$|\$[^$\n]*\$)",
+            text,
+        )
+
+        for position in range(0, len(fragments), 2):
+            fragments[position] = re.sub(
+                r"(?<![\w\\])"
+                r"(Action|State|Reward|Observation)"
+                r"_([tn]|[0-9]+)(?!\w)",
+                lambda match: (
+                    match.group(1)
+                    + match.group(2).translate(
+                        _SUBSCRIPT_TRANSLATION
+                    )
+                ),
+                fragments[position],
+            )
+
+        parts[index] = "".join(fragments)
 
     return "".join(parts)

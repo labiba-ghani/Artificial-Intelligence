@@ -456,3 +456,14 @@
 }
 
 /* END SMARTSTUDY FINAL SIDEBAR BALANCE */
+
+/* Phase 15.7 - Accessible mobile navigation */
+
+@media (max-width: 768px) {
+    .st-key-ss_navigation
+    [data-testid="stPageLink"] a {
+        min-height: 44px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}

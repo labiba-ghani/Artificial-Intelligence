@@ -1,4 +1,4 @@
-﻿from ui.components.math_formatting import format_math_markdown
+from ui.components.math_formatting import format_math_markdown
 
 
 def test_inline_math():
@@ -37,3 +37,23 @@ def test_multiple_expressions():
 
 def test_empty_content():
     assert format_math_markdown("") == ""
+
+def test_learning_notation_subscripts():
+    assert format_math_markdown(
+        "Action_t and State_2"
+    ) == "Action\u209c and State\u2082"
+
+
+def test_learning_notation_preserves_inline_code():
+    content = "`Action_t`"
+    assert format_math_markdown(content) == content
+
+
+def test_learning_notation_preserves_existing_math():
+    content = "$Action_t$"
+    assert format_math_markdown(content) == content
+
+
+def test_learning_notation_preserves_identifiers():
+    content = "get_user Action_total"
+    assert format_math_markdown(content) == content

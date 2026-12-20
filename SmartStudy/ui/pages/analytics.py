@@ -66,14 +66,38 @@ def render_learning_activity(activity) -> None:
                 },
             ]
 
-            st.bar_chart(
-                chart_data,
-                x="Interactions",
-                y="Activity",
-                x_label="Number of Interactions",
-                y_label="Learning Activity",
-                horizontal=True,
+            maximum = max(
+                1,
+                max(row["Interactions"] for row in chart_data),
             )
+
+            chart = alt.Chart(
+                alt.Data(values=chart_data)
+            ).mark_bar(
+                cornerRadiusEnd=5,
+            ).encode(
+                x=alt.X(
+                    "Interactions:Q",
+                    title="Number of Interactions",
+                    scale=alt.Scale(domain=[0, maximum]),
+                    axis=alt.Axis(tickMinStep=1),
+                ),
+                y=alt.Y(
+                    "Activity:N",
+                    title="Learning Activity",
+                    sort=[
+                        "AI Questions",
+                        "Document Questions",
+                        "Quizzes",
+                    ],
+                ),
+                tooltip=[
+                    alt.Tooltip("Activity:N"),
+                    alt.Tooltip("Interactions:Q"),
+                ],
+            ).properties(height=180)
+
+            st.altair_chart(chart, width="stretch")
 
         else:
 
@@ -161,6 +185,18 @@ def render_performance_trend(trend):
     ).encode(
         x=alt.X(
             "Question Number:Q",
+            scale=alt.Scale(
+                domain=[
+                    0,
+                    max(
+                        1,
+                        max(
+                            item["Question Number"]
+                            for item in chart_data
+                        ),
+                    ),
+                ],
+            ),
             axis=alt.Axis(tickMinStep=1),
         ),
         y=alt.Y(
@@ -307,7 +343,10 @@ def render_session_lengths(comparison):
 
     for column, item in zip(columns, comparison):
         with column:
-            with st.container(border=True):
+            with st.container(
+                key=f"ss_session_length_{item['length']}",
+                border=True,
+            ):
                 st.markdown(
                     f"**{item['length']} questions**"
                 )

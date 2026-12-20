@@ -747,3 +747,37 @@ def test_failed_save_blocks_advancement_and_allows_retry(environment):
     assert len(db_manager.get_all_quiz_records()) == 1
 
     assert find_button(app, "Next Question") is not None
+
+def test_submit_requires_answer_selection(environment):
+    app, _, memory, _ = environment
+
+    open_quizzes(app)
+    generate_quick_quiz(app)
+
+    assert find_button(app, "Submit Answer").disabled
+
+    app.radio(key="quiz_answer_widget").set_value(0).run()
+
+    assert_no_exceptions(app)
+    assert not find_button(app, "Submit Answer").disabled
+    memory.assert_not_called()
+
+
+def test_quiz_option_formatting_preserves_data(environment):
+    app, generator, _, _ = environment
+
+    quiz = make_quiz()
+    quiz["options"][0] = "Action_t"
+    generator.return_value = quiz
+
+    open_quizzes(app)
+    generate_quick_quiz(app)
+
+    assert_no_exceptions(app)
+
+    assert app.session_state["current_quiz"]["options"][0] == "Action_t"
+
+    assert any(
+        "Action\u209c" in option
+        for option in app.radio(key="quiz_answer_widget").options
+    )

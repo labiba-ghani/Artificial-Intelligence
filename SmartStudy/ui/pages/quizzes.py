@@ -1,5 +1,6 @@
-from ui.components.math_formatting import format_math_markdown
 """Adaptive quiz generation and evaluation interface."""
+
+from ui.components.math_formatting import format_math_markdown
 
 import streamlit as st
 
@@ -248,10 +249,10 @@ def render_quiz_result() -> None:
 
     correct_index = result["correct_answer"]
 
-    st.write(
+    st.markdown(
         "**Correct Answer:** "
         f"{chr(65 + correct_index)}. "
-        f"{quiz['options'][correct_index]}"
+        + format_math_markdown(quiz["options"][correct_index])
     )
 
     st.markdown(
@@ -314,7 +315,7 @@ def render_active_quiz() -> None:
             options=range(4),
             format_func=lambda index: (
                 f"{chr(65 + index)}. "
-                f"{quiz['options'][index]}"
+                + format_math_markdown(quiz["options"][index])
             ),
             index=None,
             key="quiz_answer_widget",
@@ -325,7 +326,11 @@ def render_active_quiz() -> None:
         st.button(
             "Submit Answer",
             type="primary",
-            disabled=locked,
+            width="stretch",
+            disabled=(
+                locked
+                or st.session_state.get("quiz_answer_widget") is None
+            ),
             on_click=lambda: submit_answer(
                 st.session_state.get("quiz_answer_widget")
             ),

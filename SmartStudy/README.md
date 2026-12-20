@@ -538,3 +538,7 @@ every proposed AI accuracy target was achieved.
 Academic AI Project, 2026.
 
 SmartStudy - Small steps. Big discoveries.
+
+## Teacher Demonstration
+
+- [Teacher Demonstration and Evaluation Guide](docs/teacher-demo.md)

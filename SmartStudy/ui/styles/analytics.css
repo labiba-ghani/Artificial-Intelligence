@@ -213,3 +213,84 @@
         padding: 10px;
     }
 }
+
+/* Phase 15.7 - Final analytics presentation */
+
+.st-key-ss_analytics_page
+[data-testid="stMetricLabel"] {
+    min-width: 0;
+    height: auto;
+    min-height: 2.5rem;
+    overflow: visible;
+    white-space: normal;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetricLabel"] > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow: visible;
+    white-space: normal;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetricLabel"] p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    line-height: 1.4;
+}
+
+.st-key-ss_analytics_page
+[data-testid="stMetricValue"],
+.st-key-ss_analytics_page
+[data-testid="stMetricValue"] > div {
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+}
+
+.st-key-ss_analytics_lengths
+[data-testid="stHorizontalBlock"] {
+    align-items: stretch;
+}
+
+.st-key-ss_analytics_lengths
+[class*="st-key-ss_session_length_"] {
+    min-height: 210px;
+    box-sizing: border-box;
+}
+
+.st-key-ss_analytics_lengths
+[data-testid="stMetricLabel"] {
+    min-height: 0;
+}
+
+@media (max-width: 640px) {
+    .st-key-ss_analytics_page
+    [data-testid="stMetricLabel"] {
+        min-height: 2.3rem;
+        font-size: 0.78rem;
+    }
+
+    .st-key-ss_analytics_page
+    [data-testid="stMetricValue"] {
+        font-size: clamp(1rem, 4vw, 1.25rem);
+    }
+
+    .st-key-ss_analytics_lengths
+    [class*="st-key-ss_session_length_"] {
+        min-height: 200px;
+    }
+}
+
+@media (max-width: 380px) {
+    .st-key-ss_analytics_lengths
+    [data-testid="stColumn"] {
+        flex: 1 1 100% !important;
+    }
+}

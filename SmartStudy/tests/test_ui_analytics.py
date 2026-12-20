@@ -249,3 +249,31 @@ def test_no_excluded_topic_notice(environment):
         "excluded from topic comparisons" in caption.value
         for caption in app.caption
     )
+
+def test_mixed_session_length_cards(environment):
+    data = environment.return_value["session"]["length_comparison"]
+
+    data[0].update({
+        "started": 1,
+        "completed": 1,
+        "attempted": 5,
+        "correct": 4,
+        "accuracy": 80.0,
+        "completion_rate": 100.0,
+    })
+
+    app = launch()
+    select_view(app, "Practice Sessions")
+
+    assert not app.exception
+    assert not app.error
+
+    assert any(
+        "1 of 1 sessions completed" in item.value
+        for item in app.caption
+    )
+
+    assert any(
+        "Not attempted yet" in item.value
+        for item in app.caption
+    )
